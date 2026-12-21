@@ -1,0 +1,72 @@
+import 'package:flutter/material.dart';
+import '../core/config/app_config.dart';
+import '../core/texts/app_texts.dart';
+import '../core/theme/app_colors.dart';
+import '../core/theme/app_theme.dart';
+import '../data/services/whatsapp_service.dart';
+import '../data/store/app_store.dart';
+import '../features/account/account_screen.dart';
+import '../features/cart/cart_screen.dart';
+import '../features/catalog/catalog_screen.dart';
+import '../features/favorites/favorites_screen.dart';
+import '../features/home/home_screen.dart';
+class AppShell extends StatefulWidget {
+  final AppStore store;
+  const AppShell(this.store, {super.key});
+  @override State<AppShell> createState() => _State();
+}
+class _State extends State<AppShell> {
+  int index = 0;
+  @override
+  Widget build(BuildContext context) {
+    final store = widget.store, t = Texts(store.arabic);
+    final pages = [
+      HomeScreen(store), CatalogScreen(store),
+      FavoritesScreen(store), CartScreen(store), AccountScreen(store),
+    ];
+    return Directionality(
+      textDirection: store.arabic ? TextDirection.rtl : TextDirection.ltr,
+      child: Scaffold(
+        appBar: AppBar(
+          title: Column(children: [
+            Text(AppConfig.appNameAr, style: const TextStyle(
+              fontFamily: titleFont, fontSize: 30,
+              fontWeight: FontWeight.bold, color: AppColors.goldLight)),
+            Text(AppConfig.sloganAr, style: const TextStyle(
+              fontSize: 12, color: AppColors.beige)),
+          ]),
+          toolbarHeight: 74,
+          actions: [
+            IconButton(icon: const Icon(Icons.search),
+              onPressed: () => setState(() => index = 1)),
+            IconButton(icon: const Icon(Icons.notifications),
+              onPressed: () => setState(() => index = 4)),
+          ]),
+        body: ListenableBuilder(listenable: store,
+          builder: (_, __) => IndexedStack(index: index, children: pages)),
+        floatingActionButton: FloatingActionButton(
+          backgroundColor: AppColors.whatsapp,
+          onPressed: () => WhatsappService.order(
+            'السلام عليكم، عايز أطلب من كفاف'),
+          child: const Icon(Icons.chat, color: Colors.white)),
+        bottomNavigationBar: NavigationBar(
+          selectedIndex: index,
+          onDestinationSelected: (i) => setState(() => index = i),
+          destinations: [
+            NavigationDestination(icon: const Icon(Icons.home),
+              label: t.t('home')),
+            NavigationDestination(icon: const Icon(Icons.category),
+              label: t.t('categories')),
+            NavigationDestination(icon: const Icon(Icons.favorite_border),
+              label: t.t('favorites')),
+            NavigationDestination(
+              icon: Badge(isLabelVisible: store.cartCount > 0,
+                label: Text('${store.cartCount}'),
+                child: const Icon(Icons.shopping_cart)),
+              label: t.t('cart')),
+            NavigationDestination(icon: const Icon(Icons.person),
+              label: t.t('account')),
+          ]),
+      ));
+  }
+}

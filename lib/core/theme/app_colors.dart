@@ -1,0 +1,18 @@
+import 'package:flutter/material.dart';
+/// All colours live here only.
+class AppColors {
+  static const gold = Color(0xFFC49A3C);
+  static const goldLight = Color(0xFFE8CF8F);
+  static const honey = Color(0xFFD98E1B);
+  static const olive = Color(0xFF5B6B2F);
+  static const oliveDark = Color(0xFF3E4A1F);
+  static const cream = Color(0xFFFBF5E8);
+  static const beige = Color(0xFFF1E4C8);
+  static const brown = Color(0xFF3B2413);
+  static const wood = Color(0xFF2A1A0E);
+  static const ink = Color(0xFF2B1D10);
+  static const muted = Color(0xFF8A7557);
+  static const card = Color(0xFFFFFFFF);
+  static const whatsapp = Color(0xFF25D366);
+  static const danger = Color(0xFFB3261E);
+}

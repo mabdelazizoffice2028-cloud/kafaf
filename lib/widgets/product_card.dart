@@ -1,0 +1,77 @@
+import 'package:flutter/material.dart';
+import '../core/config/app_config.dart';
+import '../core/texts/app_texts.dart';
+import '../core/theme/app_colors.dart';
+import '../data/models/product.dart';
+import '../data/store/app_store.dart';
+import 'product_image.dart';
+import 'rating_stars.dart';
+class ProductCard extends StatelessWidget {
+  final Product product;
+  final AppStore store;
+  final VoidCallback onTap;
+  const ProductCard(this.product, this.store, this.onTap, {super.key});
+  @override
+  Widget build(BuildContext context) {
+    final t = Texts(store.arabic);
+    final p = product;
+    return Card(child: InkWell(
+      borderRadius: BorderRadius.circular(18), onTap: onTap,
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        ClipRRect(borderRadius: const BorderRadius.vertical(
+            top: Radius.circular(18)),
+          child: ProductImage(p.image, height: 120)),
+        Padding(padding: const EdgeInsets.all(10),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(p.name(store.arabic), maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(fontSize: 16,
+                  fontWeight: FontWeight.bold, color: AppColors.brown)),
+              Text(p.weight, style: const TextStyle(
+                color: AppColors.muted, fontSize: 13)),
+              RatingStars(p.rating),
+              const SizedBox(height: 6),
+              Row(children: [
+                Text('${p.price.toInt()} ${AppConfig.currencyAr}',
+                  style: const TextStyle(fontSize: 17,
+                    fontWeight: FontWeight.bold, color: AppColors.oliveDark)),
+                if (p.oldPrice > p.price) ...[
+                  const SizedBox(width: 6),
+                  Text('${p.oldPrice.toInt()}', style: const TextStyle(
+                    color: AppColors.muted,
+                    decoration: TextDecoration.lineThrough)),
+                ],
+                const Spacer(),
+                _AddButton(p, store, t),
+              ]),
+              if (p.stock <= 0)
+                Text(t.t('outOfStock'),
+                  style: const TextStyle(color: AppColors.danger)),
+            ])),
+      ])));
+  }
+}
+class _AddButton extends StatefulWidget {
+  final Product p; final AppStore store; final Texts t;
+  const _AddButton(this.p, this.store, this.t);
+  @override State<_AddButton> createState() => _AddButtonState();
+}
+class _AddButtonState extends State<_AddButton> {
+  double scale = 1;
+  @override
+  Widget build(BuildContext context) => AnimatedScale(
+    scale: scale, duration: const Duration(milliseconds: 180),
+    child: IconButton.filled(
+      style: IconButton.styleFrom(backgroundColor: AppColors.gold),
+      icon: const Icon(Icons.add, color: Colors.white),
+      onPressed: widget.p.stock <= 0 ? null : () async {
+        setState(() => scale = 1.35);
+        widget.store.addToCart(widget.p.id);
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(widget.t.t('added')),
+            duration: const Duration(seconds: 1)));
+        await Future.delayed(const Duration(milliseconds: 200));
+        if (mounted) setState(() => scale = 1);
+      }));
+}

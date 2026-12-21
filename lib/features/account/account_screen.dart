@@ -1,0 +1,47 @@
+import 'package:flutter/material.dart';
+import '../../core/texts/app_texts.dart';
+import '../../data/store/app_store.dart';
+import '../admin/admin_screen.dart';
+import 'orders_screen.dart';
+import 'story_screen.dart';
+class AccountScreen extends StatelessWidget {
+  final AppStore store;
+  const AccountScreen(this.store, {super.key});
+  @override
+  Widget build(BuildContext context) {
+    final t = Texts(store.arabic);
+    return ListView(padding: const EdgeInsets.all(16), children: [
+      const CircleAvatar(radius: 42, child: Text('🍯',
+        style: TextStyle(fontSize: 40))),
+      const SizedBox(height: 18),
+      _tile(Icons.receipt_long, t.t('myOrders'), () => Navigator.push(
+        context, MaterialPageRoute(builder: (_) => Scaffold(
+          appBar: AppBar(title: Text(t.t('myOrders'))),
+          body: OrdersScreen(store))))),
+      _tile(Icons.notifications, t.t('notifications'), () =>
+        _showNotifications(context, t)),
+      _tile(Icons.eco, t.t('story'), () => Navigator.push(context,
+        MaterialPageRoute(builder: (_) => StoryScreen(t)))),
+      _tile(Icons.language, t.t('language'), store.toggleArabic),
+      _tile(Icons.storefront, t.t('admin'), () => Navigator.push(context,
+        MaterialPageRoute(builder: (_) => AdminScreen(store)))),
+    ]);
+  }
+  Widget _tile(IconData icon, String title, VoidCallback onTap) =>
+    Card(child: ListTile(leading: Icon(icon), title: Text(title,
+      style: const TextStyle(fontSize: 17)),
+      trailing: const Icon(Icons.chevron_right), onTap: onTap));
+  void _showNotifications(BuildContext context, Texts t) {
+    showModalBottomSheet(context: context, builder: (_) => ListView(
+      padding: const EdgeInsets.all(20), shrinkWrap: true, children: [
+        Text(t.t('notifications'), style: const TextStyle(
+          fontSize: 20, fontWeight: FontWeight.bold)),
+        if (store.notifications.isEmpty)
+          const Padding(padding: EdgeInsets.all(16),
+            child: Text('لا توجد إشعارات بعد')),
+        for (final n in store.notifications)
+          ListTile(leading: const Icon(Icons.notifications_active),
+            title: Text(n)),
+      ]));
+  }
+}
