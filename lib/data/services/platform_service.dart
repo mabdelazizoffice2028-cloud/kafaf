@@ -1,4 +1,5 @@
 import 'package:flutter/services.dart';
+/// Platform bridge only. Every call is safe: failures never crash the app.
 class PlatformService {
   static const _ch = MethodChannel('kafaf/platform');
   static Future<String?> load() async {
@@ -8,7 +9,15 @@ class PlatformService {
   static Future<void> save(String json) async {
     try { await _ch.invokeMethod('save', json); } catch (_) {}
   }
-  static Future<void> openUrl(String url) async {
-    try { await _ch.invokeMethod('openUrl', url); } catch (_) {}
+  static Future<bool> openUrl(String url) async {
+    try {
+      await _ch.invokeMethod('openUrl', url);
+      return true;
+    } catch (_) { return false; }
+  }
+  static Future<void> copy(String text) async {
+    try {
+      await Clipboard.setData(ClipboardData(text: text));
+    } catch (_) {}
   }
 }

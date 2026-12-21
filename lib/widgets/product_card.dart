@@ -32,7 +32,7 @@ class ProductCard extends StatelessWidget {
                 color: AppColors.muted, fontSize: 13)),
               RatingStars(p.rating),
               const SizedBox(height: 6),
-              Row(children: [
+              Wrap(spacing: 6, crossAxisAlignment: WrapCrossAlignment.center, children: [
                 Text('${p.price.toInt()} ${AppConfig.currencyAr}',
                   style: const TextStyle(fontSize: 17,
                     fontWeight: FontWeight.bold, color: AppColors.oliveDark)),
@@ -42,7 +42,6 @@ class ProductCard extends StatelessWidget {
                     color: AppColors.muted,
                     decoration: TextDecoration.lineThrough)),
                 ],
-                const Spacer(),
                 _AddButton(p, store, t),
               ]),
               if (p.stock <= 0)
@@ -64,7 +63,7 @@ class _AddButtonState extends State<_AddButton> {
     scale: scale, duration: const Duration(milliseconds: 180),
     child: IconButton.filled(
       style: IconButton.styleFrom(backgroundColor: AppColors.gold),
-      icon: const Icon(Icons.add, color: Colors.white),
+      icon: const Icon(Icons.add, color: AppColors.white),
       onPressed: widget.p.stock <= 0 ? null : () async {
         setState(() => scale = 1.35);
         widget.store.addToCart(widget.p.id);

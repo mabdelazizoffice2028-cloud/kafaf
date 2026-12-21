@@ -18,7 +18,7 @@ class HeroBanner extends StatelessWidget {
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text(t.t('heroTitle'), style: const TextStyle(
           fontFamily: titleFont, fontSize: 26, height: 1.3,
-          fontWeight: FontWeight.bold, color: Colors.white)),
+          fontWeight: FontWeight.bold, color: AppColors.white)),
         const SizedBox(height: 6),
         Text(t.t('heroSub'),
           style: const TextStyle(color: AppColors.beige, fontSize: 15)),

@@ -6,7 +6,7 @@ class AppConfig {
   static const whatsapp = '201017515919';
   static const whatsappDisplay = '01017515919';
   static const facebook = 'https://facebook.com/Kafaf.food';
-  static const supportEmail = ''; // Kafaf's own email, fill later.
+  static const supportEmail = 'kafaf.official.food@gmail.com';
   static const supabaseUrl = ''; // e.g. https://xxxx.supabase.co
   static const supabasePublishableKey = '';
   static const currencyAr = 'جنيه';

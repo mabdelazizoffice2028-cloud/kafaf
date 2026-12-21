@@ -15,4 +15,8 @@ class AppColors {
   static const card = Color(0xFFFFFFFF);
   static const whatsapp = Color(0xFF25D366);
   static const danger = Color(0xFFB3261E);
+  static const white = Color(0xFFFFFFFF);
+  static const grey = Color(0xFF757575);
+  static const amber = Color(0xFFFFC107);
+  static const red = Color(0xFFC62828);
 }

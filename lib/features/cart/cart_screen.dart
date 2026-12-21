@@ -35,6 +35,14 @@ class _State extends State<CartScreen> {
           }, child: Text(t.t('apply'))),
       ]),
       const SizedBox(height: 16),
+      if (store.freeShipLeft > 0) ...[
+        LinearProgressIndicator(
+          value: (1 - store.freeShipLeft / 200).clamp(0, 1).toDouble(),
+          color: AppColors.olive, backgroundColor: AppColors.beige),
+        Text('${t.t('freeShip')} • ${store.freeShipLeft.toInt()}',
+          style: const TextStyle(color: AppColors.muted)),
+        const SizedBox(height: 12),
+      ],
       _line(t.t('subtotal'), store.subtotal),
       if (store.discount > 0) _line(t.t('discount'), -store.discount),
       _line(t.t('shipping'), store.shipping, free: store.shipping == 0, t: t),

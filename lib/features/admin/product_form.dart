@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import '../../core/texts/app_texts.dart';
 import '../../data/models/product.dart';
 import '../../data/store/app_store.dart';
+import '../../data/store/store_orders.dart';
 class ProductForm extends StatefulWidget {
   final AppStore store;
   final Product? existing;
@@ -18,21 +20,24 @@ class _State extends State<ProductForm> {
   late final image = TextEditingController(text: widget.existing?.image ?? '');
   late String cat = widget.existing?.categoryId ?? 'white_honey';
   @override
-  Widget build(BuildContext context) => Scaffold(
+  Widget build(BuildContext context) {
+    final t = Texts(widget.store.arabic);
+    return Scaffold(
     appBar: AppBar(title: Text(widget.existing == null
-      ? 'إضافة منتج' : 'تعديل منتج')),
+      ? t.t('addProduct') : t.t('editProduct'))),
     body: ListView(padding: const EdgeInsets.all(16), children: [
-      _f(name, 'اسم المنتج'), _f(desc, 'الوصف'), _f(weight, 'الوزن'),
-      _f(price, 'السعر بالجنيه', number: true),
-      _f(stock, 'المخزون', number: true),
-      _f(image, 'رابط الصورة (اختياري)'),
+      _f(name, t.t('productName')), _f(desc, t.t('description')), _f(weight, t.t('weight')),
+      _f(price, t.t('priceEgp'), number: true),
+      _f(stock, t.t('stock'), number: true),
+      _f(image, t.t('imageUrl')),
       DropdownButton<String>(value: cat, isExpanded: true,
         items: [for (final c in widget.store.categories)
           DropdownMenuItem(value: c.id, child: Text(c.nameAr))],
         onChanged: (v) => setState(() => cat = v ?? cat)),
       const SizedBox(height: 16),
-      ElevatedButton(onPressed: _save, child: const Text('حفظ المنتج')),
+      ElevatedButton(onPressed: _save, child: Text(t.t('saveProduct'))),
     ]));
+  }
   Widget _f(TextEditingController c, String hint, {bool number = false}) =>
     Padding(padding: const EdgeInsets.only(bottom: 12),
       child: TextField(controller: c,

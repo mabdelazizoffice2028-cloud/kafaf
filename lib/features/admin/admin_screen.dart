@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import '../../core/theme/app_colors.dart';
 import '../../core/texts/app_texts.dart';
 import '../../data/store/app_store.dart';
 import '../../data/store/store_persistence.dart';
+import 'admin_extra.dart';
 import 'admin_orders.dart';
 import 'admin_products.dart';
 import 'admin_report.dart';
@@ -25,38 +27,43 @@ class _State extends State<AdminScreen> {
               const SizedBox(height: 16),
               TextField(controller: pin, obscureText: true,
                 keyboardType: TextInputType.number, textAlign: TextAlign.center,
-                decoration: const InputDecoration(hintText: 'الرقم السري')),
+                decoration: InputDecoration(hintText: t.t('pin'))),
               const SizedBox(height: 16),
               ElevatedButton(onPressed: () {
                 if (pin.text == widget.store.adminPin) {
                   setState(() => unlocked = true);
                 } else {
                   ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('الرقم السري غلط')));
+                    SnackBar(content: Text(t.t('pinWrong'))));
                 }
-              }, child: const Text('دخول')),
-              const Text('الرقم الافتراضي 1234، غيّره من داخل اللوحة',
-                style: TextStyle(color: Colors.grey)),
+              }, child: Text(t.t('enter'))),
+              Text(t.t('pinHint'),
+                style: const TextStyle(color: AppColors.grey)),
             ])));
     }
-    return DefaultTabController(length: 3, child: Scaffold(
+    return DefaultTabController(length: 6, child: Scaffold(
       appBar: AppBar(title: Text(t.t('admin')), actions: [
         IconButton(icon: const Icon(Icons.password),
           onPressed: () => _changePin(context)),
-      ], bottom: const TabBar(tabs: [
-        Tab(text: 'الطلبات'), Tab(text: 'المنتجات'), Tab(text: 'التقارير'),
+      ], bottom: TabBar(isScrollable: true, tabs: [
+        Tab(text: t.t('tabOrders')), Tab(text: t.t('tabProducts')),
+        Tab(text: t.t('tabReports')), Tab(text: t.t('tabCustomers')),
+        Tab(text: t.t('tabCoupons')), Tab(text: t.t('tabSettings')),
       ])),
       body: ListenableBuilder(listenable: widget.store, builder: (_, __) =>
         TabBarView(children: [
           AdminOrders(widget.store),
           AdminProducts(widget.store),
           AdminReport(widget.store),
+          AdminCustomers(widget.store),
+          AdminCoupons(widget.store),
+          AdminDelivery(widget.store),
         ]))));
   }
   void _changePin(BuildContext context) {
     final c = TextEditingController();
     showDialog(context: context, builder: (_) => AlertDialog(
-      title: const Text('رقم سري جديد'),
+      title: Text(Texts(widget.store.arabic).t('newPin')),
       content: TextField(controller: c, keyboardType: TextInputType.number),
       actions: [TextButton(onPressed: () {
         if (c.text.trim().length >= 4) {
@@ -64,6 +71,6 @@ class _State extends State<AdminScreen> {
           widget.store.persist();
         }
         Navigator.pop(context);
-      }, child: const Text('حفظ'))]));
+      }, child: Text(Texts(widget.store.arabic).t('save')))]));
   }
 }

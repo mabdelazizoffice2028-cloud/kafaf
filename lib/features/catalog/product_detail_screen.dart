@@ -2,10 +2,13 @@ import 'package:flutter/material.dart';
 import '../../core/config/app_config.dart';
 import '../../core/texts/app_texts.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/texts/message_templates.dart';
 import '../../data/services/whatsapp_service.dart';
+import '../../data/store/store_features.dart';
 import '../../data/store/app_store.dart';
 import '../../widgets/product_image.dart';
 import '../../widgets/rating_stars.dart';
+import 'product_actions.dart';
 import 'review_section.dart';
 class ProductDetailScreen extends StatelessWidget {
   final AppStore store;
@@ -15,12 +18,17 @@ class ProductDetailScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = Texts(store.arabic);
     final p = store.byId(productId);
-    if (p == null) return const Scaffold(body: SizedBox());
+    if (p == null) return Scaffold(body: Center(child: Text(t.t('errGeneric'))));
+    store.markViewed(p.id);
     final fav = store.favorites.contains(p.id);
     return Scaffold(
       appBar: AppBar(title: Text(p.name(store.arabic)), actions: [
+        IconButton(icon: const Icon(Icons.share),
+          tooltip: t.t('share'),
+          onPressed: () => WhatsappService.share(
+            Msg.shareProduct(p.nameAr, p.weight, p.price.toInt()))),
         IconButton(icon: Icon(fav ? Icons.favorite : Icons.favorite_border,
-          color: fav ? Colors.red : null),
+          color: fav ? AppColors.red : null),
           onPressed: () => store.toggleFav(p.id)),
       ]),
       body: ListenableBuilder(listenable: store, builder: (_, __) => ListView(
@@ -52,30 +60,18 @@ class ProductDetailScreen extends StatelessWidget {
           const SizedBox(height: 12),
           Text(p.descAr, style: const TextStyle(fontSize: 17, height: 1.6)),
           const SizedBox(height: 16),
-          _info(t.t('benefits'),
-            'منتج طبيعي 100% بدون إضافات أو غش، جودة عالية وسعر أقل من السوق.'),
-          _info(t.t('howMade'),
-            'بنختار الخام بنفسنا، والطحينة بنطحنها عندنا، والعسل بدون تغذية سكرية.'),
+          _info(t.t('benefits'), t.t('benefitsBody')),
+          _info(t.t('howMade'), t.t('howMadeBody')),
+          if (p.batch.isNotEmpty) _info(t.t('batch'), p.batch),
+          if (p.harvest.isNotEmpty) _info(t.t('harvest'), p.harvest),
+          Card(color: AppColors.beige, child: ListTile(
+            leading: const Icon(Icons.verified, color: AppColors.olive),
+            title: Text(t.t('guarantee'),
+              style: const TextStyle(fontWeight: FontWeight.bold)),
+            subtitle: Text(t.t('guaranteeText')))),
+          const SizedBox(height: 12),
           const SizedBox(height: 16),
-          ElevatedButton.icon(
-            onPressed: p.stock <= 0 ? null : () {
-              store.addToCart(p.id);
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(content: Text(t.t('added'))));
-            },
-            icon: const Icon(Icons.shopping_cart),
-            label: Text(t.t('addToCart'))),
-          const SizedBox(height: 10),
-          ElevatedButton.icon(
-            style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.whatsapp),
-            onPressed: () => WhatsappService.order(
-              'السلام عليكم، عايز أطلب: ${p.nameAr} ${p.weight} '
-              'بسعر ${p.price.toInt()} جنيه'),
-            icon: const Icon(Icons.chat),
-            label: Text(t.t('whatsappOrder'))),
-          TextButton(onPressed: () => WhatsappService.ask(p.nameAr),
-            child: Text(t.t('askWhatsapp'))),
+          ProductActions(store, p),
           const SizedBox(height: 16),
           ReviewSection(store, p.id),
           const SizedBox(height: 30),

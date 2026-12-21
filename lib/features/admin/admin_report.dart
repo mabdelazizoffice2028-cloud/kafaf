@@ -1,6 +1,11 @@
 import 'package:flutter/material.dart';
 import '../../core/config/app_config.dart';
+import '../../core/texts/app_texts.dart';
+import '../../data/services/platform_service.dart';
 import '../../data/store/app_store.dart';
+import '../../data/store/store_admin.dart';
+import '../../widgets/app_snack.dart';
+import '../../widgets/sales_chart.dart';
 class AdminReport extends StatelessWidget {
   final AppStore store;
   const AdminReport(this.store, {super.key});
@@ -19,13 +24,29 @@ class AdminReport extends StatelessWidget {
     final best = counts.entries.isEmpty ? '-'
         : (counts.entries.toList()..sort((a, b) => b.value.compareTo(a.value)))
             .first.key;
+    final t = Texts(store.arabic);
     return ListView(padding: const EdgeInsets.all(16), children: [
-      _card('طلبات النهارده', '${today.length}'),
-      _card('مبيعات النهارده', '${sum(today).toInt()} ${AppConfig.currencyAr}'),
-      _card('طلبات الشهر', '${month.length}'),
-      _card('مبيعات الشهر', '${sum(month).toInt()} ${AppConfig.currencyAr}'),
-      _card('أكتر منتج اتباع', best),
-      _card('منتجات قربت تخلص',
+      Card(child: Padding(padding: const EdgeInsets.all(16),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(t.t('salesChart'), style: const TextStyle(
+              fontSize: 17, fontWeight: FontWeight.bold)),
+            SalesChart(store.last7DaysSales),
+          ]))),
+      ElevatedButton.icon(
+        onPressed: () async {
+          await PlatformService.copy(store.exportOrdersCsv());
+          if (context.mounted) showAppSnack(context, t.t('exportDone'));
+        },
+        icon: const Icon(Icons.download),
+        label: Text(t.t('exportOrders'))),
+      const SizedBox(height: 12),
+      _card(t.t('ordersToday'), '${today.length}'),
+      _card(t.t('salesToday'), '${sum(today).toInt()} ${AppConfig.currencyAr}'),
+      _card(t.t('ordersMonth'), '${month.length}'),
+      _card(t.t('salesMonth'), '${sum(month).toInt()} ${AppConfig.currencyAr}'),
+      _card(t.t('bestProduct'), best),
+      _card(t.t('lowStock'),
         '${store.products.where((p) => p.stock <= 5).length}'),
     ]);
   }

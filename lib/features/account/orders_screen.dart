@@ -3,7 +3,10 @@ import '../../core/config/app_config.dart';
 import '../../core/texts/app_texts.dart';
 import '../../core/theme/app_colors.dart';
 import '../../data/models/order.dart';
+import '../../core/texts/message_templates.dart';
+import '../../data/services/whatsapp_service.dart';
 import '../../data/store/app_store.dart';
+import '../../data/store/store_features.dart';
 import '../../widgets/empty_state.dart';
 String statusText(Texts t, String s) => switch (s) {
   'preparing' => t.t('stPreparing'), 'shipped' => t.t('stShipped'),
@@ -15,15 +18,15 @@ class OrdersScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = Texts(store.arabic);
-    if (store.orders.isEmpty) return EmptyState(t.t('myOrders'));
+    if (store.orders.isEmpty) return EmptyState(t.t('noOrders'));
     return ListView.builder(
       padding: const EdgeInsets.all(16), itemCount: store.orders.length,
-      itemBuilder: (_, i) => _OrderCard(store.orders[i], t));
+      itemBuilder: (_, i) => _OrderCard(store.orders[i], t, store));
   }
 }
 class _OrderCard extends StatelessWidget {
-  final ShopOrder o; final Texts t;
-  const _OrderCard(this.o, this.t);
+  final ShopOrder o; final Texts t; final AppStore store;
+  const _OrderCard(this.o, this.t, this.store);
   @override
   Widget build(BuildContext context) {
     const steps = ['pending', 'preparing', 'shipped', 'delivered'];
@@ -37,6 +40,18 @@ class _OrderCard extends StatelessWidget {
             style: const TextStyle(fontSize: 16)),
         Text('${t.t('total')}: ${o.total.toInt()} ${AppConfig.currencyAr}',
           style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 17)),
+        Wrap(spacing: 8, children: [
+          OutlinedButton.icon(
+            onPressed: () => store.reorder(o),
+            icon: const Icon(Icons.replay), label: Text(t.t('reorder'))),
+          OutlinedButton.icon(
+            onPressed: () => WhatsappService.share(Msg.invoice(
+              o.id.substring(o.id.length - 6),
+              o.items.map((e) => '${e.name} × ${e.qty}').join('\n'),
+              o.total.toInt())),
+            icon: const Icon(Icons.receipt),
+            label: Text(t.t('shareInvoice'))),
+        ]),
         const SizedBox(height: 10),
         if (o.status == 'rejected')
           Text(statusText(t, o.status),

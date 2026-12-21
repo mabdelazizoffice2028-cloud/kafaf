@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 import '../../core/texts/app_texts.dart';
 import '../../data/store/app_store.dart';
 import '../admin/admin_screen.dart';
+import '../info/info_screen.dart';
+import 'account_sections.dart';
+import 'addresses_screen.dart';
 import 'orders_screen.dart';
 import 'story_screen.dart';
 class AccountScreen extends StatelessWidget {
@@ -14,6 +17,8 @@ class AccountScreen extends StatelessWidget {
       const CircleAvatar(radius: 42, child: Text('🍯',
         style: TextStyle(fontSize: 40))),
       const SizedBox(height: 18),
+      LoyaltyCard(store),
+      FontSizeRow(store),
       _tile(Icons.receipt_long, t.t('myOrders'), () => Navigator.push(
         context, MaterialPageRoute(builder: (_) => Scaffold(
           appBar: AppBar(title: Text(t.t('myOrders'))),
@@ -22,6 +27,20 @@ class AccountScreen extends StatelessWidget {
         _showNotifications(context, t)),
       _tile(Icons.eco, t.t('story'), () => Navigator.push(context,
         MaterialPageRoute(builder: (_) => StoryScreen(t)))),
+      _tile(Icons.location_on, t.t('savedAddresses'), () => Navigator.push(
+        context, MaterialPageRoute(
+          builder: (_) => AddressesScreen(store)))),
+      _tile(Icons.calendar_month, t.t('subscriptions'), () =>
+        Navigator.push(context, MaterialPageRoute(
+          builder: (_) => SubscriptionsScreen(store)))),
+      _tile(Icons.help_outline, t.t('faq'), () => Navigator.push(context,
+        MaterialPageRoute(builder: (_) => InfoScreen(t, 'faq', 'faqBody')))),
+      _tile(Icons.local_shipping, t.t('shippingInfo'), () =>
+        Navigator.push(context, MaterialPageRoute(
+          builder: (_) => InfoScreen(t, 'shippingInfo', 'shippingBody')))),
+      _tile(Icons.assignment_return, t.t('returns'), () =>
+        Navigator.push(context, MaterialPageRoute(
+          builder: (_) => InfoScreen(t, 'returns', 'returnsBody')))),
       _tile(Icons.language, t.t('language'), store.toggleArabic),
       _tile(Icons.storefront, t.t('admin'), () => Navigator.push(context,
         MaterialPageRoute(builder: (_) => AdminScreen(store)))),
@@ -37,8 +56,8 @@ class AccountScreen extends StatelessWidget {
         Text(t.t('notifications'), style: const TextStyle(
           fontSize: 20, fontWeight: FontWeight.bold)),
         if (store.notifications.isEmpty)
-          const Padding(padding: EdgeInsets.all(16),
-            child: Text('لا توجد إشعارات بعد')),
+          Padding(padding: const EdgeInsets.all(16),
+            child: Text(t.t('noNotifications'))),
         for (final n in store.notifications)
           ListTile(leading: const Icon(Icons.notifications_active),
             title: Text(n)),

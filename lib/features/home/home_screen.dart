@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import '../../core/texts/app_texts.dart';
 import '../../core/theme/app_colors.dart';
 import '../../data/store/app_store.dart';
+import '../../core/theme/responsive.dart';
+import '../../widgets/bundle_card.dart';
 import '../../widgets/product_card.dart';
 import '../../widgets/section_title.dart';
 import '../catalog/catalog_screen.dart';
@@ -26,14 +28,37 @@ class HomeScreen extends StatelessWidget {
         onAction: () => _openCatalog(context)),
       CategoryRow(store.categories, store.arabic,
         (c) => _openCatalog(context, c.id)),
+      SectionTitle(t.t('bundles')),
+      SizedBox(height: 330, child: ListView.builder(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        itemCount: store.bundles.length,
+        itemBuilder: (_, i) => SizedBox(
+          width: Responsive.isSmall(context) ? 240 : 280,
+          child: BundleCard(store.bundles[i], store)))),
+      if (store.recentlyViewed.isNotEmpty) ...[
+        SectionTitle(t.t('recentlyViewed')),
+        SizedBox(height: 250, child: ListView.builder(
+          scrollDirection: Axis.horizontal,
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          itemCount: store.recentlyViewed.length,
+          itemBuilder: (_, i) {
+            final p = store.byId(store.recentlyViewed[i]);
+            if (p == null) return const SizedBox();
+            return SizedBox(width: 170, child: ProductCard(p, store, () =>
+              Navigator.push(context, MaterialPageRoute(
+                builder: (_) => ProductDetailScreen(store, p.id)))));
+          })),
+      ],
       SectionTitle(t.t('bestSellers'), action: t.t('showAll'),
         onAction: () => _openCatalog(context)),
       GridView.builder(
         shrinkWrap: true, physics: const NeverScrollableScrollPhysics(),
         padding: const EdgeInsets.symmetric(horizontal: 16),
-        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-          crossAxisCount: 2, crossAxisSpacing: 12, mainAxisSpacing: 12,
-          childAspectRatio: 0.72),
+        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+          crossAxisCount: Responsive.gridColumns(context),
+          crossAxisSpacing: 12, mainAxisSpacing: 12,
+          childAspectRatio: Responsive.cardRatio(context)),
         itemCount: best.take(4).length,
         itemBuilder: (_, i) => ProductCard(best[i], store, () =>
           Navigator.push(context, MaterialPageRoute(
@@ -44,9 +69,10 @@ class HomeScreen extends StatelessWidget {
         child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
           const Icon(Icons.local_shipping, color: AppColors.goldLight),
           const SizedBox(width: 8),
-          Text(t.t('freeShip'), style: const TextStyle(
+          Flexible(child: Text(t.t('freeShip'), textAlign: TextAlign.center,
+            style: const TextStyle(
             color: AppColors.goldLight, fontWeight: FontWeight.bold,
-            fontSize: 16)),
+              fontSize: 16))),
         ])),
       const SizedBox(height: 70),
     ]);

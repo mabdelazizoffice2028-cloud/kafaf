@@ -11,6 +11,9 @@ class OrderItem {
 }
 class ShopOrder {
   final String id, name, phone, address, notes, payment;
+  final String governorate, gift;
+  final double shippingFee, discountAmount;
+  final int pointsEarned;
   final List<OrderItem> items;
   final double total;
   String status;
@@ -18,11 +21,14 @@ class ShopOrder {
   ShopOrder({required this.id, required this.name, required this.phone,
     required this.address, this.notes = '', required this.payment,
     required this.items, required this.total, this.status = 'pending',
-    required this.createdAt});
+    required this.createdAt, this.governorate = '', this.gift = '',
+    this.shippingFee = 0, this.discountAmount = 0, this.pointsEarned = 0});
   Map<String, dynamic> toJson() => {'id': id, 'name': name, 'phone': phone,
     'address': address, 'notes': notes, 'payment': payment,
     'items': items.map((e) => e.toJson()).toList(), 'total': total,
-    'status': status, 'createdAt': createdAt.toIso8601String()};
+    'status': status, 'createdAt': createdAt.toIso8601String(),
+    'governorate': governorate, 'gift': gift, 'shippingFee': shippingFee,
+    'discountAmount': discountAmount, 'pointsEarned': pointsEarned};
   factory ShopOrder.fromJson(Map<String, dynamic> j) => ShopOrder(
     id: j['id'] as String, name: j['name'] as String,
     phone: j['phone'] as String, address: j['address'] as String,
@@ -30,5 +36,10 @@ class ShopOrder {
     items: (j['items'] as List)
         .map((e) => OrderItem.fromJson(e as Map<String, dynamic>)).toList(),
     total: (j['total'] as num).toDouble(), status: j['status'] as String,
-    createdAt: DateTime.parse(j['createdAt'] as String));
+    createdAt: DateTime.parse(j['createdAt'] as String),
+    governorate: (j['governorate'] ?? '') as String,
+    gift: (j['gift'] ?? '') as String,
+    shippingFee: ((j['shippingFee'] ?? 0) as num).toDouble(),
+    discountAmount: ((j['discountAmount'] ?? 0) as num).toDouble(),
+    pointsEarned: (j['pointsEarned'] ?? 0) as int);
 }

@@ -1,0 +1,49 @@
+import 'app_store.dart';
+import 'store_persistence.dart';
+
+/// Owner logic: coupons, delivery fees, customers, export, charts data.
+extension StoreAdmin on AppStore {
+  void upsertCoupon(String code, double percent) {
+    if (code.trim().isEmpty || percent <= 0 || percent > 90) return;
+    couponsMap[code.trim().toUpperCase()] = percent;
+    refresh(); persist();
+  }
+  void deleteCoupon(String code) {
+    couponsMap.remove(code);
+    refresh(); persist();
+  }
+  void setDeliveryFee(String gov, double fee) {
+    if (fee < 0) return;
+    deliveryFees[gov] = fee;
+    refresh(); persist();
+  }
+  Map<String, int> get customerOrderCounts {
+    final m = <String, int>{};
+    for (final o in orders) { m[o.phone] = (m[o.phone] ?? 0) + 1; }
+    return m;
+  }
+  List<double> get last7DaysSales {
+    final now = DateTime.now();
+    return List.generate(7, (i) {
+      final day = DateTime(now.year, now.month, now.day)
+          .subtract(Duration(days: 6 - i));
+      return orders.where((o) =>
+          o.createdAt.year == day.year &&
+          o.createdAt.month == day.month &&
+          o.createdAt.day == day.day)
+          .fold(0.0, (a, o) => a + o.total);
+    });
+  }
+  String exportOrdersCsv() {
+    final b = StringBuffer(
+        'id,date,name,phone,governorate,address,total,status,payment\n');
+    for (final o in orders) {
+      String q(String v) => '"${v.replaceAll('"', '""')}"';
+      b.writeln([o.id, o.createdAt.toIso8601String(), q(o.name),
+        o.phone, q(o.governorate), q(o.address), o.total.toInt(),
+        o.status, o.payment].join(','));
+    }
+    return b.toString();
+  }
+  String backupJson() => exportOrdersCsv();
+}

@@ -8,8 +8,10 @@ class SupabaseService {
     if (!AppConfig.supabaseReady) return false;
     try {
       final client = HttpClient();
+      client.connectionTimeout = const Duration(seconds: 8);
       final req = await client.postUrl(Uri.parse(
-          '${AppConfig.supabaseUrl}/rest/v1/orders'));
+          '${AppConfig.supabaseUrl}/rest/v1/orders'))
+          .timeout(const Duration(seconds: 8));
       req.headers.set('apikey', AppConfig.supabasePublishableKey);
       req.headers.set('Authorization',
           'Bearer ${AppConfig.supabasePublishableKey}');
@@ -17,7 +19,7 @@ class SupabaseService {
       req.write(jsonEncode({
         'customer_name': o.name, 'phone': o.phone, 'address': o.address,
         'notes': o.notes, 'total': o.total, 'status': o.status,
-        'payment_method': o.payment,
+        'payment_method': o.payment, 'governorate': o.governorate,
         'items': o.items.map((e) => e.toJson()).toList(),
       }));
       final res = await req.close();

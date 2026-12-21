@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../core/config/app_config.dart';
 import '../core/texts/app_texts.dart';
+import '../core/texts/message_templates.dart';
 import '../core/theme/app_colors.dart';
 import '../core/theme/app_theme.dart';
 import '../data/services/whatsapp_service.dart';
@@ -46,9 +47,8 @@ class _State extends State<AppShell> {
           builder: (_, __) => IndexedStack(index: index, children: pages)),
         floatingActionButton: FloatingActionButton(
           backgroundColor: AppColors.whatsapp,
-          onPressed: () => WhatsappService.order(
-            'السلام عليكم، عايز أطلب من كفاف'),
-          child: const Icon(Icons.chat, color: Colors.white)),
+          onPressed: () => WhatsappService.order(Msg.hello()),
+          child: const Icon(Icons.chat, color: AppColors.white)),
         bottomNavigationBar: NavigationBar(
           selectedIndex: index,
           onDestinationSelected: (i) => setState(() => index = i),

@@ -3,6 +3,7 @@ import '../../core/config/app_config.dart';
 import '../../core/texts/app_texts.dart';
 import '../../core/theme/app_colors.dart';
 import '../../data/services/platform_service.dart';
+import '../../core/texts/message_templates.dart';
 import '../../data/services/whatsapp_service.dart';
 class StoryScreen extends StatelessWidget {
   final Texts t;
@@ -15,15 +16,11 @@ class StoryScreen extends StatelessWidget {
         child: Image.asset('assets/images/products_honey.jpg',
           height: 220, fit: BoxFit.cover)),
       const SizedBox(height: 16),
-      const Text('كفاف.. خير الطبيعة بين يديك', style: TextStyle(
+      Text(t.t('storyTitle'), style: const TextStyle(
         fontSize: 26, fontWeight: FontWeight.bold, color: AppColors.brown)),
       const SizedBox(height: 10),
-      const Text(
-        'إحنا في كفاف بنركز على الحاجات الطبيعية بس: عسل طبيعي، '
-        'زيوت طبيعية، وطحينة قوية بنطحنها بنفسنا. '
-        'ما بنجيبش حاجات مغشوشة، وبنكره المغشوش، '
-        'وبنبيع بسعر أقل من السعر الطبيعي بره عشان الخير يوصل لكل بيت.',
-        style: TextStyle(fontSize: 18, height: 1.8)),
+      Text(t.t('storyBody'),
+        style: const TextStyle(fontSize: 18, height: 1.8)),
       const SizedBox(height: 16),
       for (final x in [t.t('trust1'), t.t('trust2'), t.t('trust3'),
           t.t('trust4')])
@@ -32,7 +29,7 @@ class StoryScreen extends StatelessWidget {
       const SizedBox(height: 12),
       ElevatedButton.icon(
         style: ElevatedButton.styleFrom(backgroundColor: AppColors.whatsapp),
-        onPressed: () => WhatsappService.order('السلام عليكم، عايز أستفسر عن منتجات كفاف'),
+        onPressed: () => WhatsappService.order(Msg.storyAsk()),
         icon: const Icon(Icons.chat),
         label: Text('${t.t('whatsappOrder')} ${AppConfig.whatsappDisplay}')),
       TextButton(onPressed: () => PlatformService.openUrl(AppConfig.facebook),

@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import '../../core/theme/app_colors.dart';
 import '../../core/texts/app_texts.dart';
 import '../../data/models/review.dart';
 import '../../data/store/app_store.dart';
+import '../../data/store/store_orders.dart';
 import '../../widgets/rating_stars.dart';
 class ReviewSection extends StatefulWidget {
   final AppStore store;
@@ -29,7 +31,7 @@ class _State extends State<ReviewSection> {
       Row(children: [
         for (int i = 1; i <= 5; i++)
           IconButton(icon: Icon(i <= stars ? Icons.star : Icons.star_border,
-            color: Colors.amber),
+            color: AppColors.amber),
             onPressed: () => setState(() => stars = i)),
       ]),
       TextField(controller: name,

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../core/texts/app_texts.dart';
+import '../../core/theme/responsive.dart';
 import '../../data/models/product.dart';
 import '../../data/store/app_store.dart';
 import '../../widgets/empty_state.dart';
@@ -59,12 +60,13 @@ class _State extends State<CatalogScreen> {
               onChanged: (v) => setState(() => sort = v ?? sort)),
           ])),
         Expanded(child: items.isEmpty
-          ? EmptyState(t.t('search'))
+          ? EmptyState(t.t('errNoResults'))
           : GridView.builder(
               padding: const EdgeInsets.all(16),
-              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: 2, crossAxisSpacing: 12,
-                mainAxisSpacing: 12, childAspectRatio: 0.72),
+              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: Responsive.gridColumns(context),
+                crossAxisSpacing: 12, mainAxisSpacing: 12,
+                childAspectRatio: Responsive.cardRatio(context)),
               itemCount: items.length,
               itemBuilder: (_, i) => ProductCard(items[i], widget.store, () =>
                 Navigator.push(context, MaterialPageRoute(builder: (_) =>

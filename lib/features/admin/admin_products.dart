@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import '../../core/config/app_config.dart';
+import '../../core/texts/app_texts.dart';
 import '../../data/store/app_store.dart';
+import '../../data/store/store_orders.dart';
 import '../../widgets/product_image.dart';
 import 'product_form.dart';
 class AdminProducts extends StatelessWidget {
@@ -11,7 +13,8 @@ class AdminProducts extends StatelessWidget {
     floatingActionButton: FloatingActionButton.extended(
       onPressed: () => Navigator.push(context,
         MaterialPageRoute(builder: (_) => ProductForm(store))),
-      icon: const Icon(Icons.add), label: const Text('منتج جديد')),
+      icon: const Icon(Icons.add),
+      label: Text(Texts(store.arabic).t('newProduct'))),
     body: ListView.builder(padding: const EdgeInsets.all(12),
       itemCount: store.products.length, itemBuilder: (_, i) {
         final p = store.products[i];
@@ -22,7 +25,7 @@ class AdminProducts extends StatelessWidget {
           title: Text(p.nameAr,
             style: const TextStyle(fontWeight: FontWeight.bold)),
           subtitle: Text('${p.price.toInt()} ${AppConfig.currencyAr}'
-            ' • مخزون: ${p.stock}'),
+            ' • ${Texts(store.arabic).t('stockLabel')}: ${p.stock}'),
           trailing: Row(mainAxisSize: MainAxisSize.min, children: [
             Switch(value: p.active, onChanged: (v) =>
               store.upsertProduct(p.copyWith(active: v))),

@@ -2,39 +2,68 @@ import 'dart:convert';
 import '../models/order.dart';
 import '../models/product.dart';
 import '../models/review.dart';
+import '../models/saved_address.dart';
+import '../models/subscription.dart';
 import '../services/platform_service.dart';
 import 'app_store.dart';
 
+/// Persistence only: safe load (never crashes on old/bad data) + save.
 extension StorePersistence on AppStore {
   Future<void> load() async {
     final raw = await PlatformService.load();
     if (raw == null || raw.isEmpty) return;
     try {
       final j = jsonDecode(raw) as Map<String, dynamic>;
-      products = (j['products'] as List)
-          .map((e) => Product.fromJson(e as Map<String, dynamic>)).toList();
-      cart = (j['cart'] as Map)
-          .map((k, v) => MapEntry(k as String, v as int));
-      favorites = (j['favorites'] as List).cast<String>().toSet();
-      orders = (j['orders'] as List)
-          .map((e) => ShopOrder.fromJson(e as Map<String, dynamic>)).toList();
-      reviews = (j['reviews'] as List)
-          .map((e) => Review.fromJson(e as Map<String, dynamic>)).toList();
-      notifications = (j['notifications'] as List).cast<String>();
+      List<T> list<T>(String k, T Function(Map<String, dynamic>) f) =>
+          ((j[k] ?? []) as List)
+              .map((e) => f(e as Map<String, dynamic>)).toList();
+      final savedProducts = list('products', Product.fromJson);
+      if (savedProducts.isNotEmpty) products = savedProducts;
+      cart = ((j['cart'] ?? {}) as Map)
+          .map((k, v) => MapEntry(k as String, (v as num).toInt()));
+      favorites = ((j['favorites'] ?? []) as List).cast<String>().toSet();
+      notifyMe = ((j['notifyMe'] ?? []) as List).cast<String>().toSet();
+      orders = list('orders', ShopOrder.fromJson);
+      reviews = list('reviews', Review.fromJson);
+      addresses = list('addresses', SavedAddress.fromJson);
+      subscriptions = list('subscriptions', Subscription.fromJson);
+      notifications = ((j['notifications'] ?? []) as List).cast<String>();
+      recentlyViewed =
+          ((j['recentlyViewed'] ?? []) as List).cast<String>();
       arabic = (j['arabic'] ?? true) as bool;
       adminPin = (j['adminPin'] ?? '1234') as String;
+      governorate = (j['governorate'] ?? governorate) as String;
+      loyaltyPoints = (j['loyaltyPoints'] ?? 0) as int;
+      fontScale = ((j['fontScale'] ?? 1) as num).toDouble();
+      if (j['couponsMap'] is Map) {
+        couponsMap = (j['couponsMap'] as Map).map(
+            (k, v) => MapEntry(k as String, (v as num).toDouble()));
+      }
+      if (j['deliveryFees'] is Map) {
+        deliveryFees = (j['deliveryFees'] as Map).map(
+            (k, v) => MapEntry(k as String, (v as num).toDouble()));
+      }
       refresh();
-    } catch (_) {}
+    } catch (_) {
+      // Bad/old saved data: keep seeded catalog, never crash.
+    }
   }
-
   void persist() {
-    PlatformService.save(jsonEncode({
-      'products': products.map((e) => e.toJson()).toList(),
-      'cart': cart, 'favorites': favorites.toList(),
-      'orders': orders.map((e) => e.toJson()).toList(),
-      'reviews': reviews.map((e) => e.toJson()).toList(),
-      'notifications': notifications, 'arabic': arabic,
-      'adminPin': adminPin,
-    }));
+    try {
+      PlatformService.save(jsonEncode({
+        'products': products.map((e) => e.toJson()).toList(),
+        'cart': cart, 'favorites': favorites.toList(),
+        'notifyMe': notifyMe.toList(),
+        'orders': orders.map((e) => e.toJson()).toList(),
+        'reviews': reviews.map((e) => e.toJson()).toList(),
+        'addresses': addresses.map((e) => e.toJson()).toList(),
+        'subscriptions': subscriptions.map((e) => e.toJson()).toList(),
+        'notifications': notifications, 'recentlyViewed': recentlyViewed,
+        'arabic': arabic, 'adminPin': adminPin,
+        'governorate': governorate, 'loyaltyPoints': loyaltyPoints,
+        'fontScale': fontScale, 'couponsMap': couponsMap,
+        'deliveryFees': deliveryFees,
+      }));
+    } catch (_) {}
   }
 }
