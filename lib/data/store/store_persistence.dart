@@ -1,4 +1,5 @@
 import 'dart:convert';
+import '../models/customer_account.dart';
 import '../models/order.dart';
 import '../models/product.dart';
 import '../models/review.dart';
@@ -27,6 +28,8 @@ extension StorePersistence on AppStore {
       reviews = list('reviews', Review.fromJson);
       addresses = list('addresses', SavedAddress.fromJson);
       subscriptions = list('subscriptions', Subscription.fromJson);
+      customers = list('customers', CustomerAccount.fromJson);
+      currentCustomerPhone = j['currentCustomerPhone'] as String?;
       notifications = ((j['notifications'] ?? []) as List).cast<String>();
       recentlyViewed =
           ((j['recentlyViewed'] ?? []) as List).cast<String>();
@@ -60,6 +63,8 @@ extension StorePersistence on AppStore {
         'subscriptions': subscriptions.map((e) => e.toJson()).toList(),
         'notifications': notifications, 'recentlyViewed': recentlyViewed,
         'arabic': arabic, 'adminPin': adminPin,
+        'customers': customers.map((e) => e.toJson()).toList(),
+        'currentCustomerPhone': currentCustomerPhone,
         'governorate': governorate, 'loyaltyPoints': loyaltyPoints,
         'fontScale': fontScale, 'couponsMap': couponsMap,
         'deliveryFees': deliveryFees,

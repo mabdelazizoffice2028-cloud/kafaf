@@ -6,8 +6,7 @@ import '../../data/services/whatsapp_service.dart';
 import '../../data/store/app_store.dart';
 import '../../data/store/store_features.dart';
 import '../../data/store/store_orders.dart';
-import '../../widgets/app_snack.dart';
-import 'checkout_sections.dart';
+import '../../widgets/app_snack.dart'; import 'checkout_sections.dart';
 class CheckoutScreen extends StatefulWidget {
   final AppStore store;
   const CheckoutScreen(this.store, {super.key});
@@ -18,12 +17,14 @@ class _State extends State<CheckoutScreen> {
       address = TextEditingController(), notes = TextEditingController(),
       gift = TextEditingController();
   String payment = 'cash';
+  @override void initState() { super.initState();
+    final c = widget.store.currentCustomer;
+    if (c != null) { name.text = c.name; phone.text = c.phone; } }
   bool saveAddr = false, busy = false;
   @override void dispose() {
     for (final c in [name, phone, address, notes, gift]) { c.dispose(); }
     super.dispose();
   }
-
   @override
   Widget build(BuildContext context) {
     final store = widget.store, t = Texts(store.arabic);

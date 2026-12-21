@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import '../../core/texts/app_texts.dart';
 import '../models/bundle.dart';
 import '../models/category.dart';
+import '../models/customer_account.dart';
 import '../models/order.dart';
 import '../models/product.dart';
 import '../models/review.dart';
@@ -29,9 +30,18 @@ class AppStore extends ChangeNotifier {
   String governorate = seedDeliveryFees.keys.first;
   bool arabic = true, usePoints = false;
   String adminPin = '1234';
+  List<CustomerAccount> customers = [];
+  String? currentCustomerPhone;
   double couponPercent = 0, bundleDiscount = 0, fontScale = 1;
   int loyaltyPoints = 0;
   Texts get texts => Texts(arabic);
+  CustomerAccount? get currentCustomer {
+    for (final c in customers) {
+      if (c.phone == currentCustomerPhone) return c;
+    }
+    return null;
+  }
+  bool get isCustomerLoggedIn => currentCustomer != null;
   String get referralCode => 'KAFAF-FRIEND';
   Product? byId(String id) {
     for (final p in products) { if (p.id == id) return p; }

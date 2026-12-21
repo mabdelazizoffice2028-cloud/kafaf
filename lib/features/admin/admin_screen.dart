@@ -19,11 +19,12 @@ class _State extends State<AdminScreen> {
   Widget build(BuildContext context) {
     final t = Texts(widget.store.arabic);
     if (!unlocked) {
-      return Scaffold(appBar: AppBar(title: Text(t.t('admin'))),
+      return Scaffold(appBar: AppBar(title: Text(t.t('ownerLogin'))),
         body: Padding(padding: const EdgeInsets.all(24),
           child: Column(mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              const Icon(Icons.lock, size: 56),
+              const Icon(Icons.storefront, size: 56),
+              Text(t.t('ownerHint'), textAlign: TextAlign.center),
               const SizedBox(height: 16),
               TextField(controller: pin, obscureText: true,
                 keyboardType: TextInputType.number, textAlign: TextAlign.center,
@@ -42,7 +43,7 @@ class _State extends State<AdminScreen> {
             ])));
     }
     return DefaultTabController(length: 6, child: Scaffold(
-      appBar: AppBar(title: Text(t.t('admin')), actions: [
+      appBar: AppBar(title: Text(t.t('ownerDashboard')), actions: [
         IconButton(icon: const Icon(Icons.password),
           onPressed: () => _changePin(context)),
       ], bottom: TabBar(isScrollable: true, tabs: [

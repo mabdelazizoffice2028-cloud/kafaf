@@ -13,6 +13,8 @@ class AppConfig {
   static const freeShippingOver = 200;
   static const shippingFee = 50;
   static const defaultAdminPin = '1234';
+  // Customer accounts are local (salted hash) until Supabase Auth is
+  // filled above; owner PIN stays separate from customer accounts.
   static bool get supabaseReady =>
       supabaseUrl.isNotEmpty && supabasePublishableKey.isNotEmpty;
 }
