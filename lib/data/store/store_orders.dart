@@ -1,7 +1,7 @@
 import '../models/order.dart';
 import '../models/product.dart';
 import '../models/review.dart';
-import '../services/supabase_service.dart';
+import 'store_sync.dart';
 import 'app_store.dart';
 import 'store_persistence.dart';
 
@@ -15,17 +15,26 @@ extension StoreOrders on AppStore {
       final p = byId(e.key)!;
       return OrderItem(p.id, p.nameAr, p.price, e.value);
     }).toList();
-    final earned = (total / 10).floor();
+    final earned = settings.loyaltyEarnPer > 0
+        ? (total / settings.loyaltyEarnPer).floor() : 0;
     final order = ShopOrder(
       id: DateTime.now().millisecondsSinceEpoch.toString(),
       name: name, phone: phone, address: address, notes: notes,
       payment: payment, items: items, total: total,
       createdAt: DateTime.now(), governorate: governorate, gift: gift,
       shippingFee: shipping, discountAmount: discount,
-      pointsEarned: earned);
+      feeMin: shipping == 0 ? 0 : (selectedZone?.feeMin ?? shipping),
+      feeMax: shipping == 0 ? 0 : (selectedZone?.feeMax ?? shipping),
+      feeIsRange: shipping > 0 && (selectedZone?.isRange ?? false),
+      statusDates: {'pending': DateTime.now().toIso8601String()},
+      pointsEarned: earned, zoneName: selectedZone?.name ?? governorate,
+      deliveryType: (selectedZone?.isPickup ?? false) ? 'pickup' : 'delivery');
     orders.insert(0, order);
     loyaltyPoints += earned;
-    if (usePoints) loyaltyPoints -= (loyaltyPoints ~/ 100) * 100;
+    if (usePoints && settings.loyaltyRedeemPoints > 0) {
+      loyaltyPoints -= (loyaltyPoints ~/ settings.loyaltyRedeemPoints) *
+          settings.loyaltyRedeemPoints;
+    }
     for (final e in cart.entries) {
       final i = products.indexWhere((p) => p.id == e.key);
       if (i >= 0) products[i] = products[i]
@@ -33,13 +42,25 @@ extension StoreOrders on AppStore {
     }
     cart = {}; couponPercent = 0; bundleDiscount = 0; usePoints = false;
     notifications.insert(0, texts.t('orderReceived'));
+    if (settings.notifyInApp) {
+      adminAlerts.insert(0,
+          '${texts.t('newOrders')}: $name ${total.toInt()}');
+    }
+    enqueueOrder(order); enqueueCustomer();
     refresh(); persist();
-    SupabaseService.pushOrder(order);
     return order;
   }
-  void addReview(Review r) { reviews.insert(0, r); refresh(); persist(); }
+  void addReview(Review r) {
+    reviews.insert(0, r);
+    enqueueSync('review', {'id': '${r.productId}-${r.name}',
+      'product_id': r.productId, 'customer_name': r.name,
+      'rating': r.stars, 'comment': r.comment});
+    refresh(); persist();
+  }
   void setOrderStatus(ShopOrder o, String s) {
     o.status = s;
+    o.statusDates[s] = DateTime.now().toIso8601String();
+    enqueueOrder(o);
     notifications.insert(0, texts.t('statusChanged'));
     refresh(); persist();
   }
@@ -51,6 +72,7 @@ extension StoreOrders on AppStore {
       notifications.insert(0, '${p.nameAr} ${texts.t('backInStock')}');
       notifyMe.remove(p.id);
     }
+    enqueueProduct(p);
     refresh(); persist();
   }
 }

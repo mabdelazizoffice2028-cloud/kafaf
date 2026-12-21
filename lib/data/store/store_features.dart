@@ -2,6 +2,7 @@ import '../models/order.dart';
 import '../models/saved_address.dart';
 import '../models/subscription.dart';
 import 'app_store.dart';
+import 'store_cart.dart';
 import 'store_persistence.dart';
 
 /// Customer feature logic: reorder, addresses, notify, subscriptions.

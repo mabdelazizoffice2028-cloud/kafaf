@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import '../../core/config/app_config.dart';
 import '../../core/texts/app_texts.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/texts/message_templates.dart';
@@ -10,6 +9,7 @@ import '../../widgets/product_image.dart';
 import '../../widgets/rating_stars.dart';
 import 'product_actions.dart';
 import 'review_section.dart';
+import '../../data/store/store_cart.dart';
 class ProductDetailScreen extends StatelessWidget {
   final AppStore store;
   final String productId;
@@ -44,12 +44,12 @@ class ProductDetailScreen extends StatelessWidget {
           RatingStars(p.rating),
           const SizedBox(height: 8),
           Row(children: [
-            Text('${p.price.toInt()} ${AppConfig.currencyAr}',
+            Text('${p.price.toInt()} ${store.currency}',
               style: const TextStyle(fontSize: 26,
                 fontWeight: FontWeight.bold, color: AppColors.oliveDark)),
             if (p.oldPrice > p.price) ...[
               const SizedBox(width: 10),
-              Text('${p.oldPrice.toInt()} ${AppConfig.currencyAr}',
+              Text('${p.oldPrice.toInt()} ${store.currency}',
                 style: const TextStyle(color: AppColors.muted, fontSize: 17,
                   decoration: TextDecoration.lineThrough)),
             ],

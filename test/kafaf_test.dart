@@ -1,12 +1,14 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kafaf/data/models/review.dart';
 import 'package:kafaf/data/store/app_store.dart';
+import 'package:kafaf/data/store/store_cart.dart';
 import 'package:flutter/material.dart';
 import 'package:kafaf/app/kafaf_app.dart';
 import 'package:kafaf/data/models/saved_address.dart';
 import 'package:kafaf/data/store/store_admin.dart';
 import 'package:kafaf/data/store/store_features.dart';
 import 'package:kafaf/data/store/store_orders.dart';
+import 'package:kafaf/data/store/store_settings.dart';
 
 void main() {
   test('seed catalog has Hamada products and prices', () {
@@ -18,6 +20,7 @@ void main() {
   });
   test('cart totals, free shipping and coupon', () {
     final s = AppStore();
+    s.selectZone('cairo');
     s.addToCart('p5');
     expect(s.subtotal, 100);
     expect(s.shipping, 50);
@@ -55,7 +58,7 @@ void extraTests() {
     expect(s.bundleDiscount, 56);
     expect(s.shipping, 0);
     final s2 = AppStore();
-    s2.setGovernorate('الإسكندرية');
+    s2.selectZone('alex');
     s2.addToCart('p5');
     expect(s2.shipping, 60);
   });
@@ -104,7 +107,7 @@ void extraTests() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(const KafafApp());
-    await tester.pump(const Duration(milliseconds: 300));
+    await tester.pump(const Duration(seconds: 2));
     expect(tester.takeException(), isNull);
   });
   testWidgets('app renders at large width without overflow',
@@ -113,7 +116,7 @@ void extraTests() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(const KafafApp());
-    await tester.pump(const Duration(milliseconds: 300));
+    await tester.pump(const Duration(seconds: 2));
     expect(tester.takeException(), isNull);
   });
 }

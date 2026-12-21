@@ -3,9 +3,12 @@ import '../../core/texts/message_templates.dart';
 import 'platform_service.dart';
 /// WhatsApp actions only; wording lives in message_templates.
 class WhatsappService {
-  static void order(String message) => PlatformService.openUrl(
-      'https://wa.me/${AppConfig.whatsapp}'
-      '?text=${Uri.encodeComponent(message)}');
+  /// Orders go WhatsApp-direct to the owner number from settings
+  /// (Mustafa 01017515919 by default), editable in admin settings.
+  static void order(String message, {String? number}) =>
+      PlatformService.openUrl(
+        'https://wa.me/${(number == null || number.isEmpty) ? AppConfig.whatsapp : number}'
+        '?text=${Uri.encodeComponent(message)}');
   static void ask(String productName) => order(Msg.ask(productName));
   static void share(String message) => PlatformService.openUrl(
       'https://wa.me/?text=${Uri.encodeComponent(message)}');

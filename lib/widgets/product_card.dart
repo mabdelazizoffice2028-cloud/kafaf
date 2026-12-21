@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
-import '../core/config/app_config.dart';
 import '../core/texts/app_texts.dart';
 import '../core/theme/app_colors.dart';
 import '../data/models/product.dart';
 import '../data/store/app_store.dart';
 import 'product_image.dart';
 import 'rating_stars.dart';
+import '../data/store/store_cart.dart';
 class ProductCard extends StatelessWidget {
   final Product product;
   final AppStore store;
@@ -33,7 +33,7 @@ class ProductCard extends StatelessWidget {
               RatingStars(p.rating),
               const SizedBox(height: 6),
               Wrap(spacing: 6, crossAxisAlignment: WrapCrossAlignment.center, children: [
-                Text('${p.price.toInt()} ${AppConfig.currencyAr}',
+                Text('${p.price.toInt()} ${store.currency}',
                   style: const TextStyle(fontSize: 17,
                     fontWeight: FontWeight.bold, color: AppColors.oliveDark)),
                 if (p.oldPrice > p.price) ...[

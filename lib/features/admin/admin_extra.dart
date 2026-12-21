@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import '../../core/config/app_config.dart';
 import '../../core/texts/app_texts.dart';
 import '../../data/store/app_store.dart';
 import '../../data/store/store_admin.dart';
@@ -54,27 +53,6 @@ class _State extends State<AdminCoupons> {
           subtitle: Text('${e.value.toInt()}%'),
           trailing: IconButton(icon: const Icon(Icons.delete),
             onPressed: () => widget.store.deleteCoupon(e.key)))),
-    ]);
-  }
-}
-class AdminDelivery extends StatelessWidget {
-  final AppStore store;
-  const AdminDelivery(this.store, {super.key});
-  @override
-  Widget build(BuildContext context) {
-    final t = Texts(store.arabic);
-    return ListView(padding: const EdgeInsets.all(16), children: [
-      Text(t.t('deliverySettings'),
-        style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-      for (final e in store.deliveryFees.entries)
-        Card(child: ListTile(title: Text(e.key),
-          trailing: SizedBox(width: 110, child: TextFormField(
-            initialValue: e.value.toInt().toString(),
-            keyboardType: TextInputType.number,
-            decoration: InputDecoration(
-              suffixText: AppConfig.currencyAr),
-            onFieldSubmitted: (v) => store.setDeliveryFee(
-              e.key, double.tryParse(v) ?? e.value))))),
     ]);
   }
 }

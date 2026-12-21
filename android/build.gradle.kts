@@ -1,8 +1,5 @@
 allprojects {
     repositories {
-        maven { url = uri("http://127.0.0.1:8765/google/"); isAllowInsecureProtocol = true }
-        maven { url = uri("http://127.0.0.1:8765/central/"); isAllowInsecureProtocol = true }
-        maven { url = uri("http://127.0.0.1:8765/flutter/"); isAllowInsecureProtocol = true }
         google()
         mavenCentral()
     }

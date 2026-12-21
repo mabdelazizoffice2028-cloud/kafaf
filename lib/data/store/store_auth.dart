@@ -16,9 +16,16 @@ extension StoreAuth on AppStore {
     }
     return null;
   }
+  /// Register: name + phone + address required, email optional.
+  /// No SMS/OTP verification code.
   String? registerCustomer(String name, String phone,
-      String password, String confirm) {
+      String password, String confirm,
+      {String address = '', String email = ''}) {
     if (name.trim().length < 2) return 'errName';
+    if (address.trim().length < 5) return 'errAddress';
+    if (email.trim().isNotEmpty &&
+        !RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$')
+            .hasMatch(email.trim())) return 'errEmail';
     if (!validPhone(phone)) return 'errPhone';
     if (password.length < 6) return 'errPasswordShort';
     if (password != confirm) return 'errPasswordMatch';
@@ -28,7 +35,8 @@ extension StoreAuth on AppStore {
     customers = [...customers, CustomerAccount(
       name: name.trim(), phone: clean, salt: salt,
       passwordHash: PasswordHasher.hash(password, salt),
-      createdAt: DateTime.now())];
+      createdAt: DateTime.now(), address: address.trim(),
+      email: email.trim())];
     currentCustomerPhone = clean;
     refresh(); persist();
     return null;

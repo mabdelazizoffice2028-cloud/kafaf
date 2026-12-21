@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
-import '../core/config/app_config.dart';
 import '../core/texts/app_texts.dart';
 import '../core/theme/app_colors.dart';
 import '../core/theme/app_design.dart';
 import '../data/models/bundle.dart';
 import '../data/store/app_store.dart';
 import 'product_image.dart';
+import '../data/store/store_cart.dart';
 class BundleCard extends StatelessWidget {
   final Bundle bundle;
   final AppStore store;
@@ -29,7 +29,7 @@ class BundleCard extends StatelessWidget {
         const SizedBox(height: 6),
         Wrap(spacing: 8, crossAxisAlignment: WrapCrossAlignment.center,
           children: [
-            Text('${b.price.toInt()} ${AppConfig.currencyAr}',
+            Text('${b.price.toInt()} ${store.currency}',
               style: const TextStyle(fontSize: 18,
                 fontWeight: FontWeight.bold, color: AppColors.oliveDark)),
             Text('${b.oldPrice.toInt()}',

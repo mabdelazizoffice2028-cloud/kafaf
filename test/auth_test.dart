@@ -15,7 +15,7 @@ void main() {
     final s = AppStore();
     expect(s.isCustomerLoggedIn, isFalse);
     expect(s.registerCustomer('Ahmed', '01012345678',
-        'secret1', 'secret1'), isNull);
+        'secret1', 'secret1', address: 'Dashlut, Dayrut'), isNull);
     expect(s.isCustomerLoggedIn, isTrue);
     expect(s.currentCustomer!.name, 'Ahmed');
     // Password never stored in plain text.
@@ -23,26 +23,26 @@ void main() {
     s.logoutCustomer();
     expect(s.isCustomerLoggedIn, isFalse);
     expect(s.registerCustomer('Ahmed', '01012345678',
-        'secret1', 'secret1'), 'errPhoneTaken');
+        'secret1', 'secret1', address: 'Dashlut, Dayrut'), 'errPhoneTaken');
     expect(s.loginCustomer('01012345678', 'wrong-pass'), 'errBadLogin');
     expect(s.loginCustomer('01012345678', 'secret1'), isNull);
     expect(s.isCustomerLoggedIn, isTrue);
   });
   test('register validation errors in Arabic keys', () {
     final s = AppStore();
-    expect(s.registerCustomer('', '01012345678', 'secret1', 'secret1'),
+    expect(s.registerCustomer('', '01012345678', 'secret1', 'secret1', address: 'Dashlut, Dayrut'),
         'errName');
-    expect(s.registerCustomer('Ahmed', '123', 'secret1', 'secret1'),
+    expect(s.registerCustomer('Ahmed', '123', 'secret1', 'secret1', address: 'Dashlut, Dayrut'),
         'errPhone');
-    expect(s.registerCustomer('Ahmed', '01012345678', '123', '123'),
+    expect(s.registerCustomer('Ahmed', '01012345678', '123', '123', address: 'Dashlut, Dayrut'),
         'errPasswordShort');
     expect(s.registerCustomer('Ahmed', '01012345678',
-        'secret1', 'secret2'), 'errPasswordMatch');
+        'secret1', 'secret2', address: 'Dashlut, Dayrut'), 'errPasswordMatch');
     expect(s.customers, isEmpty);
   });
   test('owner PIN separate from customer account', () {
     final s = AppStore();
-    s.registerCustomer('Ahmed', '01012345678', 'secret1', 'secret1');
+    s.registerCustomer('Ahmed', '01012345678', 'secret1', 'secret1', address: 'Dashlut, Dayrut');
     expect(s.adminPin, '1234');
     s.logoutCustomer();
     expect(s.adminPin, '1234');

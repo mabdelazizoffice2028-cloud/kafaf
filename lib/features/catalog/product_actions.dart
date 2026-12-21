@@ -7,6 +7,7 @@ import '../../data/services/whatsapp_service.dart';
 import '../../data/store/app_store.dart';
 import '../../data/store/store_features.dart';
 import '../../widgets/app_snack.dart';
+import '../../data/store/store_cart.dart';
 class ProductActions extends StatelessWidget {
   final AppStore store;
   final Product p;
@@ -15,23 +16,32 @@ class ProductActions extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = Texts(store.arabic);
     return Column(children: [
-      ElevatedButton.icon(
+      SizedBox(width: double.infinity, height: 56,
+        child: ElevatedButton.icon(
         onPressed: p.stock <= 0 ? null : () {
           store.addToCart(p.id);
           showAppSnack(context, t.t('added'));
         },
         icon: const Icon(Icons.shopping_cart),
-        label: Text(t.t('addToCart'))),
+        label: Text(t.t('addToCart'),
+          style: const TextStyle(fontSize: 18)))),
       const SizedBox(height: 10),
-      ElevatedButton.icon(
+      SizedBox(width: double.infinity, height: 56,
+        child: ElevatedButton.icon(
         style: ElevatedButton.styleFrom(
           backgroundColor: AppColors.whatsapp),
         onPressed: () => WhatsappService.order(
-          Msg.product(p.nameAr, p.weight, p.price.toInt())),
-        icon: const Icon(Icons.chat),
-        label: Text(t.t('whatsappOrder'))),
-      TextButton(onPressed: () => WhatsappService.ask(p.nameAr),
-        child: Text(t.t('askWhatsapp'))),
+          Msg.product(p.nameAr, p.weight, p.price.toInt()),
+          number: store.settings.whatsapp),
+        icon: const Icon(Icons.chat, size: 26),
+        label: Text(t.t('waOrderBig'),
+          style: const TextStyle(fontSize: 18)))),
+      TextButton(
+        style: TextButton.styleFrom(minimumSize: const Size(0, 48)),
+        onPressed: () => WhatsappService.order(
+          Msg.ask(p.nameAr), number: store.settings.whatsapp),
+        child: Text(t.t('askWhatsapp'),
+          style: const TextStyle(fontSize: 16))),
       if (p.stock <= 0)
         OutlinedButton.icon(
           onPressed: () {

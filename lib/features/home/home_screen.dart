@@ -23,7 +23,7 @@ class HomeScreen extends StatelessWidget {
       ..sort((a, b) => b.sold.compareTo(a.sold));
     return ListView(children: [
       HeroBanner(t, () => _openCatalog(context)),
-      TrustStrip(t),
+      TrustStrip(store),
       SectionTitle(t.t('categories'), action: t.t('showAll'),
         onAction: () => _openCatalog(context)),
       CategoryRow(store.categories, store.arabic,
@@ -69,7 +69,7 @@ class HomeScreen extends StatelessWidget {
         child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
           const Icon(Icons.local_shipping, color: AppColors.goldLight),
           const SizedBox(width: 8),
-          Flexible(child: Text(t.t('freeShip'), textAlign: TextAlign.center,
+          Flexible(child: Text('${t.t('freeShip')} ${store.settings.freeShippingOver.toInt()} ${store.currency}', textAlign: TextAlign.center,
             style: const TextStyle(
             color: AppColors.goldLight, fontWeight: FontWeight.bold,
               fontSize: 16))),

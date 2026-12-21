@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import '../../core/config/app_config.dart';
 import '../../core/texts/app_texts.dart';
 import '../../data/services/platform_service.dart';
 import '../../data/store/app_store.dart';
@@ -42,9 +41,9 @@ class AdminReport extends StatelessWidget {
         label: Text(t.t('exportOrders'))),
       const SizedBox(height: 12),
       _card(t.t('ordersToday'), '${today.length}'),
-      _card(t.t('salesToday'), '${sum(today).toInt()} ${AppConfig.currencyAr}'),
+      _card(t.t('salesToday'), '${sum(today).toInt()} ${store.currency}'),
       _card(t.t('ordersMonth'), '${month.length}'),
-      _card(t.t('salesMonth'), '${sum(month).toInt()} ${AppConfig.currencyAr}'),
+      _card(t.t('salesMonth'), '${sum(month).toInt()} ${store.currency}'),
       _card(t.t('bestProduct'), best),
       _card(t.t('lowStock'),
         '${store.products.where((p) => p.stock <= 5).length}'),

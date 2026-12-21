@@ -1,8 +1,9 @@
 import 'package:flutter/foundation.dart';
 import '../../core/texts/app_texts.dart';
-import '../models/bundle.dart';
 import '../models/category.dart';
 import '../models/customer_account.dart';
+import '../models/delivery_zone.dart';
+import '../models/shop_settings.dart';
 import '../models/order.dart';
 import '../models/product.dart';
 import '../models/review.dart';
@@ -10,6 +11,7 @@ import '../models/saved_address.dart';
 import '../models/subscription.dart';
 import '../seed/seed_bundles.dart';
 import '../seed/seed_catalog.dart';
+import '../seed/seed_settings.dart';
 import 'store_persistence.dart';
 
 /// App state + cart/order logic only. No UI, colours or texts here
@@ -26,9 +28,15 @@ class AppStore extends ChangeNotifier {
   List<SavedAddress> addresses = [];
   List<Subscription> subscriptions = [];
   Map<String, double> couponsMap = {'KAFAF10': 10, 'WELCOME': 15};
+  ShopSettings settings = seedSettings();
+  List<DeliveryZone> zones = seedZones();
+  String selectedZoneId = 'dashlut';
+  List<String> adminAlerts = [];
+  String governorate = '';
   Map<String, double> deliveryFees = Map.of(seedDeliveryFees);
-  String governorate = seedDeliveryFees.keys.first;
   bool arabic = true, usePoints = false;
+  bool seenOnboarding = false, loaded = false;
+  List<Map<String, dynamic>> syncQueue = [];
   String adminPin = '1234';
   List<CustomerAccount> customers = [];
   String? currentCustomerPhone;
@@ -44,50 +52,48 @@ class AppStore extends ChangeNotifier {
   bool get isCustomerLoggedIn => currentCustomer != null;
   String get referralCode => 'KAFAF-FRIEND';
   Product? byId(String id) {
-    for (final p in products) { if (p.id == id) return p; }
-    return null;
+    for (final p in products) { if (p.id == id) return p; } return null;
   }
   int get cartCount => cart.values.fold(0, (a, b) => a + b);
   double get subtotal => cart.entries.fold(0.0,
       (a, e) => a + (byId(e.key)?.price ?? 0) * e.value);
   double get couponDiscount => subtotal * couponPercent / 100;
-  double get pointsDiscount =>
-      usePoints ? (loyaltyPoints ~/ 100) * 10.0 : 0;
+  String get currency => settings.currency;
+  DeliveryZone? get selectedZone {
+    for (final z in zones) {
+      if (z.id == selectedZoneId && z.active) return z;
+    }
+    for (final z in zones) { if (z.active) return z; }
+    return null;
+  }
+  List<DeliveryZone> get activeZones =>
+      zones.where((z) => z.active).toList();
+  double get pointsDiscount => usePoints &&
+          settings.loyaltyRedeemPoints > 0
+      ? (loyaltyPoints ~/ settings.loyaltyRedeemPoints) *
+          settings.loyaltyRedeemValue : 0;
   double get discount =>
       couponDiscount + bundleDiscount + pointsDiscount;
-  double get deliveryFee => deliveryFees[governorate] ?? 50;
-  double get shipping => subtotal == 0 ||
-      subtotal - discount >= 200 ? 0 : deliveryFee;
+  double get deliveryFee => selectedZone?.fee ?? 0;
+  double get shipping => subtotal == 0 || (settings.freeShippingOver > 0 &&
+      subtotal - discount >= settings.freeShippingOver)
+      ? 0 : deliveryFee;
   double get total =>
       (subtotal - discount + shipping).clamp(0, 999999).toDouble();
-  double get freeShipLeft =>
-      (200 - (subtotal - discount)).clamp(0, 200).toDouble();
-  void addToCart(String id, [int qty = 1]) {
-    final p = byId(id);
-    if (p == null || p.stock <= 0) return;
-    cart[id] = ((cart[id] ?? 0) + qty).clamp(1, p.stock);
-    notifyListeners(); persist();
-  }
-  void addBundle(Bundle b) {
-    b.items.forEach((id, q) => addToCart(id, q));
-    final separate = b.items.entries.fold(0.0,
-        (a, e) => a + (byId(e.key)?.price ?? 0) * e.value);
-    bundleDiscount = (separate - b.price).clamp(0, separate).toDouble();
-    notifyListeners(); persist();
-  }
-  void setQty(String id, int qty) {
-    if (qty <= 0) { cart.remove(id); } else { cart[id] = qty; }
-    if (cart.isEmpty) { bundleDiscount = 0; couponPercent = 0; }
-    notifyListeners(); persist();
-  }
-  void toggleFav(String id) {
-    favorites.contains(id) ? favorites.remove(id) : favorites.add(id);
-    notifyListeners(); persist();
-  }
-  bool applyCoupon(String code) {
-    final v = couponsMap[code.trim().toUpperCase()];
-    if (v == null) return false;
-    couponPercent = v; notifyListeners(); persist(); return true;
+  double get freeShipLeft => settings.freeShippingOver <= 0 ? 0
+      : (settings.freeShippingOver - (subtotal - discount))
+          .clamp(0, settings.freeShippingOver).toDouble();
+  int get unreadAdminOrders => orders.where((o) => !o.readByAdmin).length;
+  int get pendingSyncOrders =>
+      syncQueue.where((e) => e['kind'] == 'order').length;
+  String feeLabel(DeliveryZone z) => z.isRange
+      ? '${z.feeMin.toInt()}-${z.feeMax.toInt()} $currency '
+          '(${texts.t('feeApprox')})'
+      : '${z.fee.toInt()} $currency (${texts.t('feeFixed')})';
+  String get shippingLabel {
+    final z = selectedZone;
+    if (shipping == 0) return texts.t('free');
+    return z == null ? '$shipping' : feeLabel(z);
   }
   void toggleArabic() { arabic = !arabic; notifyListeners(); persist(); }
   void refresh() => notifyListeners();

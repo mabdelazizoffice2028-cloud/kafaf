@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import '../core/config/app_config.dart';
 import '../core/texts/app_texts.dart';
 import '../core/texts/message_templates.dart';
 import '../core/theme/app_colors.dart';
@@ -11,6 +10,7 @@ import '../features/cart/cart_screen.dart';
 import '../features/catalog/catalog_screen.dart';
 import '../features/favorites/favorites_screen.dart';
 import '../features/home/home_screen.dart';
+import '../widgets/kafaf_logo.dart';
 class AppShell extends StatefulWidget {
   final AppStore store;
   const AppShell(this.store, {super.key});
@@ -29,13 +29,18 @@ class _State extends State<AppShell> {
       textDirection: store.arabic ? TextDirection.rtl : TextDirection.ltr,
       child: Scaffold(
         appBar: AppBar(
-          title: Column(children: [
-            Text(AppConfig.appNameAr, style: const TextStyle(
-              fontFamily: titleFont, fontSize: 30,
+          title: FittedBox(fit: BoxFit.scaleDown,
+            child: Row(mainAxisSize: MainAxisSize.min, children: [
+            const KafafLogo(size: 44),
+            const SizedBox(width: 10),
+            Column(children: [
+            Text(store.settings.shopName, style: const TextStyle(
+              fontFamily: titleFont, fontSize: 26,
               fontWeight: FontWeight.bold, color: AppColors.goldLight)),
-            Text(AppConfig.sloganAr, style: const TextStyle(
+            Text(store.settings.slogan, style: const TextStyle(
               fontSize: 12, color: AppColors.beige)),
-          ]),
+            ]),
+          ])),
           toolbarHeight: 74,
           actions: [
             IconButton(icon: const Icon(Icons.search),
@@ -47,7 +52,7 @@ class _State extends State<AppShell> {
           builder: (_, __) => IndexedStack(index: index, children: pages)),
         floatingActionButton: FloatingActionButton(
           backgroundColor: AppColors.whatsapp,
-          onPressed: () => WhatsappService.order(Msg.hello()),
+          onPressed: () => WhatsappService.order(Msg.hello(), number: store.settings.whatsapp),
           child: const Icon(Icons.chat, color: AppColors.white)),
         bottomNavigationBar: NavigationBar(
           selectedIndex: index,

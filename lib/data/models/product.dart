@@ -11,15 +11,18 @@ class Product {
     this.rating = 4.8, this.active = true, this.featured = false,
     this.batch = '', this.harvest = ''});
   String name(bool ar) => ar ? nameAr : nameEn;
-  Product copyWith({double? price, int? stock, bool? active, String? nameAr,
-      String? weight, String? image, String? descAr}) => Product(
-    id: id, categoryId: categoryId, nameAr: nameAr ?? this.nameAr,
-    nameEn: nameEn, descAr: descAr ?? this.descAr,
-    weight: weight ?? this.weight, price: price ?? this.price,
-    oldPrice: oldPrice, image: image ?? this.image,
-    stock: stock ?? this.stock, sold: sold, rating: rating,
-    active: active ?? this.active, featured: featured,
-    batch: batch, harvest: harvest);
+  Product copyWith({double? price, double? oldPrice, int? stock,
+      bool? active, bool? featured, String? nameAr, String? nameEn,
+      String? categoryId, String? weight, String? image, String? descAr,
+      String? batch, String? harvest}) => Product(
+    id: id, categoryId: categoryId ?? this.categoryId,
+    nameAr: nameAr ?? this.nameAr, nameEn: nameEn ?? this.nameEn,
+    descAr: descAr ?? this.descAr, weight: weight ?? this.weight,
+    price: price ?? this.price, oldPrice: oldPrice ?? this.oldPrice,
+    image: image ?? this.image, stock: stock ?? this.stock,
+    sold: sold, rating: rating, active: active ?? this.active,
+    featured: featured ?? this.featured, batch: batch ?? this.batch,
+    harvest: harvest ?? this.harvest);
   Map<String, dynamic> toJson() => {'id': id, 'categoryId': categoryId,
     'nameAr': nameAr, 'nameEn': nameEn, 'descAr': descAr, 'weight': weight,
     'price': price, 'oldPrice': oldPrice, 'image': image, 'stock': stock,

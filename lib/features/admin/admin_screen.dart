@@ -7,6 +7,9 @@ import 'admin_extra.dart';
 import 'admin_orders.dart';
 import 'admin_products.dart';
 import 'admin_report.dart';
+import 'admin_settings.dart';
+import '../../data/store/store_settings.dart';
+import '../../widgets/kafaf_logo.dart';
 class AdminScreen extends StatefulWidget {
   final AppStore store;
   const AdminScreen(this.store, {super.key});
@@ -23,7 +26,7 @@ class _State extends State<AdminScreen> {
         body: Padding(padding: const EdgeInsets.all(24),
           child: Column(mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              const Icon(Icons.storefront, size: 56),
+              const Center(child: KafafLogo(size: 110)),
               Text(t.t('ownerHint'), textAlign: TextAlign.center),
               const SizedBox(height: 16),
               TextField(controller: pin, obscureText: true,
@@ -33,6 +36,7 @@ class _State extends State<AdminScreen> {
               ElevatedButton(onPressed: () {
                 if (pin.text == widget.store.adminPin) {
                   setState(() => unlocked = true);
+                  widget.store.pollSupabaseOrders();
                 } else {
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(content: Text(t.t('pinWrong'))));
@@ -47,18 +51,29 @@ class _State extends State<AdminScreen> {
         IconButton(icon: const Icon(Icons.password),
           onPressed: () => _changePin(context)),
       ], bottom: TabBar(isScrollable: true, tabs: [
-        Tab(text: t.t('tabOrders')), Tab(text: t.t('tabProducts')),
+        Tab(child: Badge(
+          isLabelVisible: widget.store.unreadAdminOrders > 0,
+          label: Text('${widget.store.unreadAdminOrders}'),
+          child: Text(t.t('tabOrders')))), Tab(text: t.t('tabProducts')),
         Tab(text: t.t('tabReports')), Tab(text: t.t('tabCustomers')),
         Tab(text: t.t('tabCoupons')), Tab(text: t.t('tabSettings')),
       ])),
       body: ListenableBuilder(listenable: widget.store, builder: (_, __) =>
-        TabBarView(children: [
+        Column(children: [
+          if (widget.store.adminAlerts.isNotEmpty)
+            MaterialBanner(
+              content: Text(widget.store.adminAlerts.first),
+              actions: [TextButton(
+                onPressed: widget.store.markAdminAlertsSeen,
+                child: Text(t.t('ok')))]),
+          Expanded(child: TabBarView(children: [
           AdminOrders(widget.store),
           AdminProducts(widget.store),
           AdminReport(widget.store),
           AdminCustomers(widget.store),
           AdminCoupons(widget.store),
-          AdminDelivery(widget.store),
+          AdminSettings(widget.store),
+        ])),
         ]))));
   }
   void _changePin(BuildContext context) {

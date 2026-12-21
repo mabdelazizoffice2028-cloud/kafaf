@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import '../../core/config/app_config.dart';
 import '../../core/texts/app_texts.dart';
 import '../../core/theme/app_colors.dart';
 import '../../data/models/order.dart';
@@ -38,8 +37,13 @@ class _OrderCard extends StatelessWidget {
         for (final it in o.items)
           Text('${it.name} × ${it.qty}',
             style: const TextStyle(fontSize: 16)),
-        Text('${t.t('total')}: ${o.total.toInt()} ${AppConfig.currencyAr}',
+        Text('${t.t('total')}: ${o.total.toInt()} ${store.currency}',
           style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 17)),
+        if (o.feeIsRange || o.actualShippingFee >= 0)
+          Text('${t.t('deliveryFee')}: '
+            '${o.actualShippingFee >= 0 ? o.actualShippingFee.toInt() : '${o.feeMin.toInt()}-${o.feeMax.toInt()}'} '
+            '${store.currency}',
+            style: const TextStyle(fontSize: 15)),
         Wrap(spacing: 8, children: [
           OutlinedButton.icon(
             onPressed: () => store.reorder(o),
@@ -51,6 +55,14 @@ class _OrderCard extends StatelessWidget {
               o.total.toInt())),
             icon: const Icon(Icons.receipt),
             label: Text(t.t('shareInvoice'))),
+          if (o.status == 'shipped' || o.status == 'delivered')
+            OutlinedButton.icon(
+              onPressed: () => WhatsappService.order(
+                Msg.askReceipt(
+                  o.id.substring(o.id.length - 6)),
+                number: store.settings.whatsapp),
+              icon: const Icon(Icons.local_shipping),
+              label: Text(t.t('askReceipt'))),
         ]),
         const SizedBox(height: 10),
         if (o.status == 'rejected')
@@ -64,6 +76,10 @@ class _OrderCard extends StatelessWidget {
                   color: i <= idx ? AppColors.olive : AppColors.muted),
                 Text(statusText(t, steps[i]),
                   style: const TextStyle(fontSize: 12)),
+                if (o.statusDates[steps[i]] != null)
+                  Text(_date(o.statusDates[steps[i]]!),
+                    style: const TextStyle(fontSize: 11,
+                      color: AppColors.muted)),
               ])),
               if (i < steps.length - 1)
                 Expanded(child: Divider(
@@ -73,4 +89,9 @@ class _OrderCard extends StatelessWidget {
           ]),
       ])));
   }
+}
+
+String _date(String iso) {
+  final d = DateTime.tryParse(iso);
+  return d == null ? '' : '${d.day}/${d.month}';
 }

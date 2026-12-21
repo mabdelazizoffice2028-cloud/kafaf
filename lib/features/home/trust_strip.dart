@@ -1,12 +1,17 @@
 import 'package:flutter/material.dart';
 import '../../core/texts/app_texts.dart';
+import '../../data/store/app_store.dart';
 import '../../core/theme/app_colors.dart';
 class TrustStrip extends StatelessWidget {
-  final Texts t;
-  const TrustStrip(this.t, {super.key});
+  final AppStore store;
+  const TrustStrip(this.store, {super.key});
   @override
   Widget build(BuildContext context) {
-    final items = [t.t('trust1'), t.t('trust2'), t.t('trust3'), t.t('trust4')];
+    final t = Texts(store.arabic);
+    final custom = store.settings.trustText
+        .split('\n').where((e) => e.trim().isNotEmpty).toList();
+    final items = custom.isNotEmpty ? custom
+        : [t.t('trust1'), t.t('trust2'), t.t('trust3'), t.t('trust4')];
     return SizedBox(height: 44, child: ListView.separated(
       scrollDirection: Axis.horizontal,
       padding: const EdgeInsets.symmetric(horizontal: 16),

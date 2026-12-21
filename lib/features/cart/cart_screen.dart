@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
-import '../../core/config/app_config.dart';
 import '../../core/texts/app_texts.dart';
 import '../../core/theme/app_colors.dart';
 import '../../data/store/app_store.dart';
 import '../../widgets/empty_state.dart';
 import '../../widgets/product_image.dart';
 import 'checkout_screen.dart';
+import '../../data/store/store_cart.dart';
 class CartScreen extends StatefulWidget {
   final AppStore store;
   const CartScreen(this.store, {super.key});
@@ -37,7 +37,9 @@ class _State extends State<CartScreen> {
       const SizedBox(height: 16),
       if (store.freeShipLeft > 0) ...[
         LinearProgressIndicator(
-          value: (1 - store.freeShipLeft / 200).clamp(0, 1).toDouble(),
+          value: store.settings.freeShippingOver <= 0 ? 1 :
+            (1 - store.freeShipLeft / store.settings.freeShippingOver)
+                .clamp(0, 1).toDouble(),
           color: AppColors.olive, backgroundColor: AppColors.beige),
         Text('${t.t('freeShip')} • ${store.freeShipLeft.toInt()}',
           style: const TextStyle(color: AppColors.muted)),
@@ -45,7 +47,11 @@ class _State extends State<CartScreen> {
       ],
       _line(t.t('subtotal'), store.subtotal),
       if (store.discount > 0) _line(t.t('discount'), -store.discount),
-      _line(t.t('shipping'), store.shipping, free: store.shipping == 0, t: t),
+      Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+        Text(t.t('shipping'), style: const TextStyle(fontSize: 17)),
+        Flexible(child: Text(store.shippingLabel,
+          textAlign: TextAlign.end,
+          style: const TextStyle(fontSize: 17)))]),
       const Divider(),
       _line(t.t('total'), store.total, bold: true),
       const SizedBox(height: 16),
@@ -63,7 +69,7 @@ class _State extends State<CartScreen> {
           child: ProductImage(p.image, height: 56))),
       title: Text(p.name(store.arabic),
         style: const TextStyle(fontWeight: FontWeight.bold)),
-      subtitle: Text('${p.price.toInt()} ${AppConfig.currencyAr}'),
+      subtitle: Text('${p.price.toInt()} ${widget.store.currency}'),
       trailing: Row(mainAxisSize: MainAxisSize.min, children: [
         IconButton(icon: const Icon(Icons.remove_circle_outline),
           onPressed: () => store.setQty(id, qty - 1)),
@@ -80,7 +86,7 @@ class _State extends State<CartScreen> {
     child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
       Text(label, style: TextStyle(fontSize: 17,
         fontWeight: bold ? FontWeight.bold : FontWeight.normal)),
-      Text(free ? t!.t('free') : '${value.toInt()} ${AppConfig.currencyAr}',
+      Text(free ? t!.t('free') : '${value.toInt()} ${widget.store.currency}',
         style: TextStyle(fontSize: 17,
           fontWeight: bold ? FontWeight.bold : FontWeight.normal,
           color: bold ? AppColors.oliveDark : null)),

@@ -35,17 +35,20 @@ class AccountScreen extends StatelessWidget {
         ],
         _tile(Icons.notifications, t.t('notifications'), () =>
           _showNotifications(context, t)),
-        _tile(Icons.eco, t.t('story'), () => Navigator.push(context,
-          MaterialPageRoute(builder: (_) => StoryScreen(t)))),
+        _tile(Icons.eco, t.t('aboutKafaf'), () => Navigator.push(context,
+          MaterialPageRoute(builder: (_) => StoryScreen(store)))),
         _tile(Icons.help_outline, t.t('faq'), () =>
           Navigator.push(context, MaterialPageRoute(
-            builder: (_) => InfoScreen(t, 'faq', 'faqBody')))),
+            builder: (_) => InfoScreen(t, 'faq', 'faqBody', bodyOverride: store.settings.faqText)))),
         _tile(Icons.local_shipping, t.t('shippingInfo'), () =>
           Navigator.push(context, MaterialPageRoute(builder: (_) =>
-            InfoScreen(t, 'shippingInfo', 'shippingBody')))),
+            InfoScreen(t, 'shippingInfo', 'shippingBody',
+              bodyOverride: '${store.settings.shippingText}\n'
+                '${store.settings.outsideEgyptText}')))),
         _tile(Icons.assignment_return, t.t('returns'), () =>
           Navigator.push(context, MaterialPageRoute(builder: (_) =>
-            InfoScreen(t, 'returns', 'returnsBody')))),
+            InfoScreen(t, 'returns', 'returnsBody',
+              bodyOverride: store.settings.returnsText)))),
         _tile(Icons.language, t.t('language'), store.toggleArabic),
         const SizedBox(height: 24),
         const Divider(),

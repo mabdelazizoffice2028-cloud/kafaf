@@ -1,15 +1,18 @@
 import 'app_store.dart';
 import 'store_persistence.dart';
+import 'store_sync.dart';
 
 /// Owner logic: coupons, delivery fees, customers, export, charts data.
 extension StoreAdmin on AppStore {
   void upsertCoupon(String code, double percent) {
     if (code.trim().isEmpty || percent <= 0 || percent > 90) return;
     couponsMap[code.trim().toUpperCase()] = percent;
+    enqueueCoupon(code.trim().toUpperCase(), percent);
     refresh(); persist();
   }
   void deleteCoupon(String code) {
     couponsMap.remove(code);
+    enqueueCoupon(code, 0);
     refresh(); persist();
   }
   void setDeliveryFee(String gov, double fee) {

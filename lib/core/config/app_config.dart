@@ -1,8 +1,11 @@
-/// Central configuration. Fill Kafaf's own email + Supabase here only.
+/// Central defaults only; owner edits live values in admin settings
+/// (persisted ShopSettings). Orders WhatsApp: Mustafa 01017515919.
+/// Customer account = phone + password only, NO SMS/OTP verification.
 class AppConfig {
   static const appNameAr = 'كفاف';
   static const appNameEn = 'Kafaf';
   static const sloganAr = 'خير الطبيعة بين يديك';
+  static const logoAsset = 'assets/images/kafaf_logo.png';
   static const whatsapp = '201017515919';
   static const whatsappDisplay = '01017515919';
   static const facebook = 'https://facebook.com/Kafaf.food';

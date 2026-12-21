@@ -11,8 +11,11 @@ class OrderItem {
 }
 class ShopOrder {
   final String id, name, phone, address, notes, payment;
-  final String governorate, gift;
-  final double shippingFee, discountAmount;
+  final String governorate, gift, zoneName, deliveryType;
+  final double shippingFee, discountAmount, feeMin, feeMax;
+  double actualShippingFee;
+  bool feeIsRange, readByAdmin, synced;
+  Map<String, String> statusDates;
   final int pointsEarned;
   final List<OrderItem> items;
   final double total;
@@ -22,13 +25,23 @@ class ShopOrder {
     required this.address, this.notes = '', required this.payment,
     required this.items, required this.total, this.status = 'pending',
     required this.createdAt, this.governorate = '', this.gift = '',
-    this.shippingFee = 0, this.discountAmount = 0, this.pointsEarned = 0});
+    this.shippingFee = 0, this.discountAmount = 0, this.pointsEarned = 0,
+    this.zoneName = '', this.deliveryType = 'delivery',
+    this.feeMin = 0, this.feeMax = 0, this.feeIsRange = false,
+    this.actualShippingFee = -1, this.readByAdmin = false,
+    this.synced = false, Map<String, String>? statusDates})
+      : statusDates = statusDates ?? {};
   Map<String, dynamic> toJson() => {'id': id, 'name': name, 'phone': phone,
     'address': address, 'notes': notes, 'payment': payment,
     'items': items.map((e) => e.toJson()).toList(), 'total': total,
     'status': status, 'createdAt': createdAt.toIso8601String(),
     'governorate': governorate, 'gift': gift, 'shippingFee': shippingFee,
-    'discountAmount': discountAmount, 'pointsEarned': pointsEarned};
+    'discountAmount': discountAmount, 'pointsEarned': pointsEarned,
+    'zoneName': zoneName, 'deliveryType': deliveryType,
+    'feeMin': feeMin, 'feeMax': feeMax, 'feeIsRange': feeIsRange,
+    'actualShippingFee': actualShippingFee,
+    'readByAdmin': readByAdmin, 'synced': synced,
+    'statusDates': statusDates};
   factory ShopOrder.fromJson(Map<String, dynamic> j) => ShopOrder(
     id: j['id'] as String, name: j['name'] as String,
     phone: j['phone'] as String, address: j['address'] as String,
@@ -41,5 +54,15 @@ class ShopOrder {
     gift: (j['gift'] ?? '') as String,
     shippingFee: ((j['shippingFee'] ?? 0) as num).toDouble(),
     discountAmount: ((j['discountAmount'] ?? 0) as num).toDouble(),
-    pointsEarned: (j['pointsEarned'] ?? 0) as int);
+    pointsEarned: (j['pointsEarned'] ?? 0) as int,
+    zoneName: (j['zoneName'] ?? '') as String,
+    deliveryType: (j['deliveryType'] ?? 'delivery') as String,
+    feeMin: ((j['feeMin'] ?? j['shippingFee'] ?? 0) as num).toDouble(),
+    feeMax: ((j['feeMax'] ?? j['shippingFee'] ?? 0) as num).toDouble(),
+    feeIsRange: (j['feeIsRange'] ?? false) as bool,
+    actualShippingFee: ((j['actualShippingFee'] ?? -1) as num).toDouble(),
+    readByAdmin: (j['readByAdmin'] ?? false) as bool,
+    synced: (j['synced'] ?? false) as bool,
+    statusDates: ((j['statusDates'] ?? {}) as Map)
+        .map((k, v) => MapEntry('$k', '$v')));
 }

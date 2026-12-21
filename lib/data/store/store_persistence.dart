@@ -1,5 +1,7 @@
 import 'dart:convert';
 import '../models/customer_account.dart';
+import '../models/delivery_zone.dart';
+import '../models/shop_settings.dart';
 import '../models/order.dart';
 import '../models/product.dart';
 import '../models/review.dart';
@@ -7,12 +9,13 @@ import '../models/saved_address.dart';
 import '../models/subscription.dart';
 import '../services/platform_service.dart';
 import 'app_store.dart';
+import 'store_sync.dart';
 
 /// Persistence only: safe load (never crashes on old/bad data) + save.
 extension StorePersistence on AppStore {
   Future<void> load() async {
     final raw = await PlatformService.load();
-    if (raw == null || raw.isEmpty) return;
+    if (raw == null || raw.isEmpty) { loaded = true; refresh(); return; }
     try {
       final j = jsonDecode(raw) as Map<String, dynamic>;
       List<T> list<T>(String k, T Function(Map<String, dynamic>) f) =>
@@ -42,12 +45,29 @@ extension StorePersistence on AppStore {
         couponsMap = (j['couponsMap'] as Map).map(
             (k, v) => MapEntry(k as String, (v as num).toDouble()));
       }
+      if (j['settings'] is Map) {
+        settings = ShopSettings.fromJson(
+            j['settings'] as Map<String, dynamic>);
+      }
+      final savedZones = list('zones', DeliveryZone.fromJson);
+      if (savedZones.isNotEmpty) zones = savedZones;
+      selectedZoneId =
+          (j['selectedZoneId'] ?? selectedZoneId) as String;
+      adminAlerts =
+          ((j['adminAlerts'] ?? []) as List).cast<String>();
       if (j['deliveryFees'] is Map) {
         deliveryFees = (j['deliveryFees'] as Map).map(
             (k, v) => MapEntry(k as String, (v as num).toDouble()));
       }
+      seenOnboarding = (j['seenOnboarding'] ??
+          (orders.isNotEmpty || customers.isNotEmpty)) as bool;
+      syncQueue = ((j['syncQueue'] ?? []) as List)
+          .map((e) => Map<String, dynamic>.from(e as Map)).toList();
+      loaded = true;
       refresh();
+      flushSync();
     } catch (_) {
+      loaded = true;
       // Bad/old saved data: keep seeded catalog, never crash.
     }
   }
@@ -67,7 +87,11 @@ extension StorePersistence on AppStore {
         'currentCustomerPhone': currentCustomerPhone,
         'governorate': governorate, 'loyaltyPoints': loyaltyPoints,
         'fontScale': fontScale, 'couponsMap': couponsMap,
-        'deliveryFees': deliveryFees,
+        'settings': settings.toJson(),
+        'zones': zones.map((e) => e.toJson()).toList(),
+        'selectedZoneId': selectedZoneId, 'adminAlerts': adminAlerts,
+        'deliveryFees': deliveryFees, 'seenOnboarding': seenOnboarding,
+        'syncQueue': syncQueue,
       }));
     } catch (_) {}
   }
