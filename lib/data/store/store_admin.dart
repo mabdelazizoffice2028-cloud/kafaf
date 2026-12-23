@@ -1,17 +1,24 @@
 import 'app_store.dart';
 import 'store_persistence.dart';
 import 'store_sync.dart';
+import '../models/coupon_rule.dart';
+import 'store_stats.dart';
 
 /// Owner logic: coupons, delivery fees, customers, export, charts data.
 extension StoreAdmin on AppStore {
-  void upsertCoupon(String code, double percent) {
+  void upsertCoupon(String code, double percent,
+      {int maxUses = 0, String expiresAt = ''}) {
     if (code.trim().isEmpty || percent <= 0 || percent > 90) return;
-    couponsMap[code.trim().toUpperCase()] = percent;
-    enqueueCoupon(code.trim().toUpperCase(), percent);
+    final key = code.trim().toUpperCase();
+    couponsMap[key] = percent;
+    final old = couponRules[key];
+    couponRules[key] = CouponRule(maxUses: maxUses < 0 ? 0 : maxUses,
+        used: old?.used ?? 0, expiresAt: expiresAt.trim());
+    enqueueCoupon(key, percent);
     refresh(); persist();
   }
   void deleteCoupon(String code) {
-    couponsMap.remove(code);
+    couponsMap.remove(code); couponRules.remove(code);
     enqueueCoupon(code, 0);
     refresh(); persist();
   }
@@ -68,5 +75,5 @@ extension StoreAdmin on AppStore {
     }
     return b.toString();
   }
-  String backupJson() => exportOrdersCsv();
+  String backupJson() => settingsBackupJson();
 }

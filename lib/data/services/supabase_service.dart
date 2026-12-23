@@ -47,7 +47,7 @@ class SupabaseService {
       'customer': 'customers', 'coupon': 'coupons',
       'review': 'reviews', 'loyalty': 'loyalty',
       'status': 'orders', 'settings': 'shop_settings',
-      'owner_security': 'owner_security'};
+      'owner_security': 'owner_security', 'stats': 'shop_stats'};
     final table = tables[kind];
     if (table == null) return false;
     try {

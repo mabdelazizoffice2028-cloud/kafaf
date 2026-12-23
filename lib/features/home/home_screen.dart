@@ -20,7 +20,8 @@ class HomeScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = Texts(store.arabic);
     final best = store.products.where((p) => p.active).toList()
-      ..sort((a, b) => b.sold.compareTo(a.sold));
+      ..sort((a, b) => (store.productOrders[b.id] ?? b.sold)
+        .compareTo(store.productOrders[a.id] ?? a.sold));
     return ListView(children: [
       HeroBanner(t, () => _openCatalog(context)),
       TrustStrip(store),

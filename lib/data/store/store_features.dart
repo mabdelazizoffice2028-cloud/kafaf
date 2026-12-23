@@ -4,10 +4,14 @@ import '../models/subscription.dart';
 import 'app_store.dart';
 import 'store_cart.dart';
 import 'store_persistence.dart';
+import 'store_stats.dart';
 
 /// Customer feature logic: reorder, addresses, notify, subscriptions.
 extension StoreFeatures on AppStore {
   void markViewed(String id) {
+    if (recentlyViewed.isEmpty || recentlyViewed.first != id) {
+      recordProductView(id);
+    }
     recentlyViewed.remove(id);
     recentlyViewed.insert(0, id);
     if (recentlyViewed.length > 10) {

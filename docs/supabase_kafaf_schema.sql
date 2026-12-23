@@ -70,3 +70,23 @@ alter table public.admin_devices enable row level security;
 -- Policies to add at link time: an authenticated admin may read
 -- own row/devices; only role='owner' or 'admins' permission may
 -- write admin_accounts/admin_devices, after email OTP step-up.
+-- Light stats + cache version (2026-12-23): one number per week /
+-- product, catalog version so phones skip re-downloading products.
+alter table public.shop_settings
+  add column if not exists catalog_version int default 0;
+alter table public.products
+  add column if not exists image_url text default '';
+alter table public.coupons
+  add column if not exists max_uses int default 0,
+  add column if not exists used_count int default 0,
+  add column if not exists expires_at date;
+alter table public.reviews
+  add column if not exists approved bool default false;
+create table if not exists public.shop_stats (
+  id text primary key, week text, product_id text,
+  visits int default 0, views int default 0, orders int default 0,
+  updated_at timestamptz default now());
+alter table public.shop_stats enable row level security;
+-- Policies at link time: anon may upsert counters only (or use an
+-- increment RPC); owner/admin reads. Images: compressed in-app
+-- (max 1024px JPEG) before upload, cached on customer phones.

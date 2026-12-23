@@ -27,7 +27,7 @@ extension StoreCart on AppStore {
     refresh(); persist();
   }
   void clearCart() {
-    cart = {}; bundleDiscount = 0; couponPercent = 0;
+    cart = {}; bundleDiscount = 0; couponPercent = 0; appliedCoupon = '';
     refresh(); persist();
   }
   void toggleFav(String id) {
@@ -35,8 +35,19 @@ extension StoreCart on AppStore {
     refresh(); persist();
   }
   bool applyCoupon(String code) {
-    final v = couponsMap[code.trim().toUpperCase()];
+    final key = code.trim().toUpperCase();
+    final v = couponsMap[key];
     if (v == null) return false;
-    couponPercent = v; refresh(); persist(); return true;
+    final rule = couponRules[key];
+    if (rule != null && !rule.usable) return false;
+    couponPercent = v; appliedCoupon = key;
+    refresh(); persist(); return true;
+  }
+  /// Count one real use when an order is placed with the coupon.
+  void consumeCoupon() {
+    if (appliedCoupon.isEmpty || couponPercent <= 0) return;
+    final rule = couponRules[appliedCoupon];
+    if (rule != null) rule.used++;
+    appliedCoupon = '';
   }
 }

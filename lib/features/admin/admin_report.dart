@@ -4,6 +4,7 @@ import '../../core/theme/app_design.dart';
 import '../../data/services/platform_service.dart';
 import '../../data/store/app_store.dart';
 import '../../data/store/store_admin.dart';
+import 'admin_stats.dart';
 import '../../widgets/app_snack.dart';
 import '../../widgets/sales_chart.dart';
 import 'admin_ui.dart';
@@ -45,6 +46,7 @@ class AdminReport extends StatelessWidget {
               childAspectRatio: 1.3, children: kpis),
           ]),
         AdminUsage(store),
+        AdminStats(store),
         AdminSection(title: t.t('salesChart'), icon: Icons.show_chart,
           children: [SalesChart(store.last7DaysSales)]),
         AdminSection(title: t.t('tabReports'), icon: Icons.insights,

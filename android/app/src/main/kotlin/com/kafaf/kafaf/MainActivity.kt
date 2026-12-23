@@ -40,6 +40,7 @@ class MainActivity : FlutterActivity() {
                         } catch (e: Exception) { result.error("open", e.message, null) }
                     }
                     "pickImage" -> pickImage(call.arguments as? Boolean ?: false, result)
+                    "cacheImage" -> cacheImage(call.arguments as String, result)
                     else -> result.notImplemented()
                 }
             }
@@ -128,6 +129,29 @@ class MainActivity : FlutterActivity() {
         if (cameraFile != null && cameraFile != out) cameraFile?.delete()
         cameraFile = null
         return out.absolutePath
+    }
+
+    // Product-photo cache: download once, keyed by URL hash; a hit
+    // returns the local file with no network at all.
+    private fun cacheImage(url: String, result: MethodChannel.Result) {
+        Thread {
+            try {
+                val dir = File(filesDir, "image_cache").apply { mkdirs() }
+                val hash = java.security.MessageDigest.getInstance("SHA-256")
+                    .digest(url.toByteArray()).joinToString("") { "%02x".format(it) }
+                val out = File(dir, "$hash.jpg")
+                if (!out.exists() || out.length() == 0L) {
+                    val conn = java.net.URL(url).openConnection()
+                    conn.connectTimeout = 8000; conn.readTimeout = 15000
+                    conn.getInputStream().use { input ->
+                        FileOutputStream(out).use { input.copyTo(it) }
+                    }
+                }
+                runOnUiThread { result.success(out.absolutePath) }
+            } catch (e: Exception) {
+                runOnUiThread { result.success(null) }
+            }
+        }.start()
     }
 
     companion object {

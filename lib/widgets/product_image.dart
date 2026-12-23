@@ -2,6 +2,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import '../core/texts/app_texts.dart';
 import '../core/theme/app_colors.dart';
+import '../data/services/image_cache_service.dart';
 
 /// Cached thumbnail (decode capped to display size), clear
 /// placeholder when missing/broken, alt text for accessibility.
@@ -16,10 +17,27 @@ class ProductImage extends StatelessWidget {
     final cacheW = (height * 3).round().clamp(120, 1024);
     Widget child;
     if (image.startsWith('http')) {
-      child = Image.network(image, height: height,
-        width: double.infinity, fit: BoxFit.cover,
-        cacheWidth: cacheW, semanticLabel: alt,
-        errorBuilder: (_, __, ___) => _fallback(context));
+      // Cached on the phone after first download; no re-download
+      // on later opens. Falls back to network only if caching fails.
+      child = FutureBuilder<String?>(
+        future: ImageCacheService.localPath(image),
+        builder: (_, snap) {
+          final path = snap.data;
+          if (path != null && path.isNotEmpty) {
+            return Image.file(File(path), height: height,
+              width: double.infinity, fit: BoxFit.cover,
+              cacheWidth: cacheW, semanticLabel: alt,
+              errorBuilder: (_, __, ___) => _fallback(context));
+          }
+          if (snap.connectionState != ConnectionState.done) {
+            return SizedBox(height: height,
+              child: const ColoredBox(color: AppColors.beige));
+          }
+          return Image.network(image, height: height,
+            width: double.infinity, fit: BoxFit.cover,
+            cacheWidth: cacheW, semanticLabel: alt,
+            errorBuilder: (_, __, ___) => _fallback(context));
+        });
     } else if (image.startsWith('/')) {
       child = Image.file(File(image), height: height,
         width: double.infinity, fit: BoxFit.cover,

@@ -26,6 +26,8 @@ void main() {
     expect(s.shipping, 50);
     s.addToCart('p5');
     expect(s.shipping, 0);
+    expect(s.applyCoupon('KAFAF10'), isFalse); // none invented
+    s.upsertCoupon('KAFAF10', 10);
     expect(s.applyCoupon('KAFAF10'), isTrue);
     expect(s.discount, 20);
     expect(s.applyCoupon('WRONG'), isFalse);

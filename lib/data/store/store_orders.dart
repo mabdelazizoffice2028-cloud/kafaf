@@ -4,6 +4,8 @@ import '../models/review.dart';
 import 'store_sync.dart';
 import 'app_store.dart';
 import 'store_persistence.dart';
+import 'store_stats.dart';
+import 'store_cart.dart';
 
 /// Order/review/product-admin logic only.
 extension StoreOrders on AppStore {
@@ -40,6 +42,8 @@ extension StoreOrders on AppStore {
       if (i >= 0) products[i] = products[i]
           .copyWith(stock: (products[i].stock - e.value).clamp(0, 9999));
     }
+    recordProductOrders({for (final e in order.items) e.productId: e.qty});
+    consumeCoupon();
     cart = {}; couponPercent = 0; bundleDiscount = 0; usePoints = false;
     notifications.insert(0, texts.t('orderReceived'));
     if (settings.notifyInApp) {
@@ -54,7 +58,7 @@ extension StoreOrders on AppStore {
     reviews.insert(0, r);
     enqueueSync('review', {'id': '${r.productId}-${r.name}',
       'product_id': r.productId, 'customer_name': r.name,
-      'rating': r.stars, 'comment': r.comment});
+      'rating': r.stars, 'comment': r.comment, 'approved': false});
     refresh(); persist();
   }
   void setOrderStatus(ShopOrder o, String s) {
@@ -64,7 +68,7 @@ extension StoreOrders on AppStore {
     notifications.insert(0, texts.t('statusChanged'));
     refresh(); persist();
   }
-  void upsertProduct(Product p) {
+  void upsertProduct(Product p) { catalogVersion++;
     final i = products.indexWhere((e) => e.id == p.id);
     final wasOut = i >= 0 && products[i].stock <= 0;
     if (i >= 0) { products[i] = p; } else { products.insert(0, p); }

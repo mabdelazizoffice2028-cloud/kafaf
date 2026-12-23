@@ -1,0 +1,26 @@
+const textsStatsAr = {
+  'weeklyVisits': 'زيارات هذا الأسبوع', 'topViewed': 'الأكثر مشاهدة',
+  'topOrdered': 'الأكثر طلبًا', 'views': 'مشاهدة', 'ordersWord': 'طلب',
+  'pendingReviews': 'تقييمات بانتظار الموافقة', 'approve': 'موافقة',
+  'reviewPendingMsg': 'شكرًا، تقييمك هيظهر بعد موافقة صاحب المتجر',
+  'couponMaxUses': 'أقصى عدد استخدام (0 = بلا حد)',
+  'couponExpiry': 'تاريخ الانتهاء (2026-12-31، فارغ = بلا انتهاء)',
+  'couponUsed': 'استُخدم', 'backupSettings': 'نسخ نسخة احتياطية (إعدادات ومنتجات)',
+  'restoreSettings': 'استعادة نسخة احتياطية', 'backupDone': 'اتنسخت النسخة الاحتياطية',
+  'restoreHint': 'الصق النسخة الاحتياطية هنا', 'restoreDone': 'تمت الاستعادة',
+  'restoreBad': 'النسخة دي مش صالحة', 'catalogCached': 'المنتجات محفوظة على التلفون وتتحدث عند تغيرها فقط',
+  'weekSales': 'مبيعات آخر 7 أيام', 'statsNote': 'عدّادات خفيفة: رقم واحد لكل أسبوع ومنتج، بلا تتبع أشخاص',
+};
+const textsStatsEn = {
+  'weeklyVisits': 'Visits this week', 'topViewed': 'Most viewed',
+  'topOrdered': 'Most ordered', 'views': 'views', 'ordersWord': 'orders',
+  'pendingReviews': 'Reviews awaiting approval', 'approve': 'Approve',
+  'reviewPendingMsg': 'Thanks, your review appears after owner approval',
+  'couponMaxUses': 'Max uses (0 = unlimited)',
+  'couponExpiry': 'Expiry date (2026-12-31, empty = none)',
+  'couponUsed': 'used', 'backupSettings': 'Copy backup (settings + products)',
+  'restoreSettings': 'Restore backup', 'backupDone': 'Backup copied',
+  'restoreHint': 'Paste the backup here', 'restoreDone': 'Restored',
+  'restoreBad': 'This backup is not valid', 'catalogCached': 'Products are cached on the phone and update only when changed',
+  'weekSales': 'Sales last 7 days', 'statsNote': 'Light counters: one number per week/product, no person tracking',
+};

@@ -10,8 +10,9 @@ import 'store_persistence.dart';
 /// notification toggles, editable texts, Supabase order polling.
 extension StoreSettingsLogic on AppStore {
   void saveSettings(ShopSettings s) {
-    settings = s;
-    enqueueSync('settings', {'id': 'shop', ...s.toJson()});
+    settings = s; catalogVersion++;
+    enqueueSync('settings', {'id': 'shop', 'data': s.toJson(),
+        'catalog_version': catalogVersion});
     refresh(); persist();
   }
   bool upsertZone(DeliveryZone z) {
@@ -33,7 +34,7 @@ extension StoreSettingsLogic on AppStore {
     governorate = selectedZone?.name ?? governorate;
     refresh(); persist();
   }
-  void deleteProduct(String id) {
+  void deleteProduct(String id) { catalogVersion++;
     enqueueSync('product', {'id': id, 'is_active': false});
     products.removeWhere((p) => p.id == id);
     cart.remove(id); favorites.remove(id);
@@ -68,6 +69,11 @@ extension StoreCatalogSync on AppStore {
   /// Owner -> people: pull products/offers/settings published by the
   /// owner once Supabase is linked. Safe no-op while unconfigured.
   Future<int> pullCatalog() async {
+    // Cached catalog on the phone: skip the download entirely
+    // when the published version matches what we already hold.
+    final remoteVersion = await SupabaseCatalog.fetchCatalogVersion();
+    if (remoteVersion != null && remoteVersion == catalogVersion &&
+        products.isNotEmpty) return 0;
     final rows = await SupabaseCatalog.fetchProducts();
     var changed = 0;
     for (final p in rows) {
@@ -75,7 +81,8 @@ extension StoreCatalogSync on AppStore {
       if (i >= 0) { products[i] = p; } else { products.insert(0, p); }
       changed++;
     }
-    if (changed > 0) { refresh(); persist(); }
+    if (remoteVersion != null) catalogVersion = remoteVersion;
+    if (changed > 0 || remoteVersion != null) { refresh(); persist(); }
     return changed;
   }
 }

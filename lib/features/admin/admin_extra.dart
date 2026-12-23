@@ -31,7 +31,9 @@ class AdminCoupons extends StatefulWidget {
 }
 class _State extends State<AdminCoupons> {
   final code = TextEditingController(), percent = TextEditingController();
-  @override void dispose() { code.dispose(); percent.dispose(); super.dispose(); }
+  final maxUses = TextEditingController(), expiry = TextEditingController();
+  @override void dispose() { code.dispose(); percent.dispose();
+    maxUses.dispose(); expiry.dispose(); super.dispose(); }
   @override
   Widget build(BuildContext context) {
     final t = Texts(widget.store.arabic);
@@ -42,15 +44,26 @@ class _State extends State<AdminCoupons> {
       TextField(controller: percent, keyboardType: TextInputType.number,
         decoration: InputDecoration(hintText: t.t('couponPercent'))),
       const SizedBox(height: 10),
+      TextField(controller: maxUses, keyboardType: TextInputType.number,
+        decoration: InputDecoration(hintText: t.t('couponMaxUses'))),
+      const SizedBox(height: 10),
+      TextField(controller: expiry,
+        decoration: InputDecoration(hintText: t.t('couponExpiry'))),
+      const SizedBox(height: 10),
       ElevatedButton(onPressed: () {
-        widget.store.upsertCoupon(
-          code.text, double.tryParse(percent.text) ?? 0);
-        code.clear(); percent.clear();
+        widget.store.upsertCoupon(code.text,
+          double.tryParse(percent.text) ?? 0,
+          maxUses: int.tryParse(maxUses.text) ?? 0,
+          expiresAt: expiry.text);
+        code.clear(); percent.clear(); maxUses.clear(); expiry.clear();
       }, child: Text(t.t('addCoupon'))),
       const SizedBox(height: 16),
       for (final e in widget.store.couponsMap.entries)
         Card(child: ListTile(dense: true,title: Text(e.key),
-          subtitle: Text('${e.value.toInt()}%'),
+          subtitle: Text('${e.value.toInt()}% • ${t.t('couponUsed')} '
+              '${widget.store.couponRules[e.key]?.used ?? 0}'
+              '${(widget.store.couponRules[e.key]?.maxUses ?? 0) > 0 ? '/${widget.store.couponRules[e.key]!.maxUses}' : ''}'
+              '${(widget.store.couponRules[e.key]?.expiresAt ?? '').isNotEmpty ? ' • ${widget.store.couponRules[e.key]!.expiresAt}' : ''}'),
           trailing: IconButton(icon: const Icon(Icons.delete),
             onPressed: () => widget.store.deleteCoupon(e.key)))),
     ]);

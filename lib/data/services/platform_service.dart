@@ -23,6 +23,13 @@ class PlatformService {
       return await _ch.invokeMethod<String>('pickImage', camera);
     } catch (_) { return null; }
   }
+  /// Download a remote image once into app-private cache and return
+  /// its local path; later calls return the cached file, no network.
+  static Future<String?> cacheImage(String url) async {
+    try {
+      return await _ch.invokeMethod<String>('cacheImage', url);
+    } catch (_) { return null; }
+  }
   static Future<void> copy(String text) async {
     try {
       await Clipboard.setData(ClipboardData(text: text));

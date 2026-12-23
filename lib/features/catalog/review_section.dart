@@ -5,6 +5,7 @@ import '../../data/models/review.dart';
 import '../../data/store/app_store.dart';
 import '../../data/store/store_orders.dart';
 import '../../widgets/rating_stars.dart';
+import '../../widgets/app_snack.dart';
 class ReviewSection extends StatefulWidget {
   final AppStore store;
   final String productId;
@@ -18,7 +19,7 @@ class _State extends State<ReviewSection> {
   Widget build(BuildContext context) {
     final t = Texts(widget.store.arabic);
     final list = widget.store.reviews
-        .where((r) => r.productId == widget.productId).toList();
+        .where((r) => r.productId == widget.productId && r.approved).toList();
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Text(t.t('reviews'), style: const TextStyle(
         fontSize: 20, fontWeight: FontWeight.bold)),
@@ -45,6 +46,7 @@ class _State extends State<ReviewSection> {
         widget.store.addReview(Review(widget.productId,
           name.text.trim(), stars, comment.text.trim()));
         name.clear(); comment.clear(); setState(() {});
+        showAppSnack(context, t.t('reviewPendingMsg'));
       }, child: Text(t.t('send'))),
     ]);
   }

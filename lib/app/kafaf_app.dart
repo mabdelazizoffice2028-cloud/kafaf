@@ -4,6 +4,7 @@ import '../core/theme/app_theme.dart';
 import '../core/theme/responsive.dart';
 import '../data/store/app_store.dart';
 import '../data/store/store_persistence.dart';
+import '../data/store/store_settings.dart';
 import 'app_shell.dart';
 import '../features/onboarding/onboarding_screen.dart';
 import 'splash_screen.dart';
@@ -16,7 +17,9 @@ class _State extends State<KafafApp> {
   bool splash = true;
   @override void initState() {
     super.initState();
-    store.load();
+    // Cached catalog shows instantly; version check updates only
+    // when the admin changed data (no full download every open).
+    store.load().then((_) => store.pullCatalog());
     Future.delayed(const Duration(milliseconds: 1400), () {
       if (mounted) setState(() => splash = false);
     });
