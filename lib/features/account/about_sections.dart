@@ -2,11 +2,11 @@ import 'package:flutter/material.dart';
 import '../../core/texts/app_texts.dart';
 import '../../core/texts/message_templates.dart';
 import '../../core/theme/app_colors.dart';
-import '../../data/services/platform_service.dart';
-import '../../data/services/whatsapp_service.dart';
+import '../../widgets/contact_chooser.dart';
 import '../../data/store/app_store.dart';
 import '../info/info_screen.dart';
 import 'benefits_screen.dart';
+import 'contact_list.dart';
 /// About-Kafaf sections: natural/grinding/shipping/COD/outside
 /// Egypt/contact + FAQ/returns links. Texts from owner settings.
 class AboutSections extends StatelessWidget {
@@ -36,9 +36,10 @@ class AboutSections extends StatelessWidget {
                 ElevatedButton.icon(
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.whatsapp,
+                    foregroundColor: AppColors.ink,
                     minimumSize: const Size(0, 48)),
-                  onPressed: () => WhatsappService.order(
-                    Msg.outsideEgypt(), number: s.whatsapp),
+                  onPressed: () => showContact(
+                    context, store, Msg.outsideEgypt()),
                   icon: const Icon(Icons.chat),
                   label: Text(t.t('contactAdminWa'))),
               ]))),
@@ -55,19 +56,7 @@ class AboutSections extends StatelessWidget {
         Text(t.t('contactUs'), style: const TextStyle(
           fontSize: 20, fontWeight: FontWeight.bold,
           color: AppColors.brown)),
-        ListTile(leading: const Icon(Icons.chat,
-            color: AppColors.whatsapp),
-          title: Text(s.whatsappDisplay),
-          onTap: () => WhatsappService.order(Msg.storyAsk(),
-            number: s.whatsapp)),
-        if (s.facebook.isNotEmpty)
-          ListTile(leading: const Icon(Icons.facebook),
-            title: Text(s.facebook, overflow: TextOverflow.ellipsis),
-            onTap: () => PlatformService.openUrl(s.facebook)),
-        if (s.email.isNotEmpty)
-          ListTile(leading: const Icon(Icons.email),
-            title: Text(s.email, overflow: TextOverflow.ellipsis),
-            onTap: () => PlatformService.openUrl('mailto:${s.email}')),
+        ContactList(store),
         ListTile(leading: const Icon(Icons.help_outline),
           title: Text(t.t('faq')),
           trailing: const Icon(Icons.chevron_right),

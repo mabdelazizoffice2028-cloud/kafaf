@@ -69,7 +69,7 @@ const textsEn = <String, String>{
   'newProduct': 'New product', 'stockLabel': 'Stock',
   'ordersToday': 'Orders today', 'salesToday': 'Sales today',
   'ordersMonth': 'Orders this month', 'salesMonth': 'Sales this month',
-  'bestProduct': 'Best seller', 'lowStock': 'Low stock products', 'incomeMonth': 'Month income (delivered)', 'avgOrder': 'Average order', 'deliveredMonth': 'Delivered orders', 'waOrderNote': 'No in-app payment. Buying and confirmation are directly on WhatsApp with the owner; pay on delivery.', 'waPayment': 'WhatsApp / on delivery', 'monthSummary': 'Month account', 'syncState': 'Sync status', 'catalogSync': 'Your products and offers update for everyone once Supabase is linked',
+  'bestProduct': 'Best seller', 'lowStock': 'Low stock products', 'incomeMonth': 'Month income (delivered)', 'avgOrder': 'Average order', 'deliveredMonth': 'Delivered orders', 'waOrderNote': 'No in-app payment. Buying and confirmation are directly with the owner via his chosen channel; pay on delivery.', 'waPayment': 'Direct contact / on delivery', 'monthSummary': 'Month account', 'syncState': 'Sync status', 'catalogSync': 'Your products and offers update for everyone once Supabase is linked',
   'salesChart': 'Sales last 7 days', 'repeatBuyers': 'Repeat buyers',
   'couponCode': 'Code', 'couponPercent': 'Discount %',
   'addCoupon': 'Add coupon', 'exportOrders': 'Export orders CSV',

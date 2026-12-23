@@ -69,7 +69,7 @@ const textsAr = <String, String>{
   'newProduct': 'منتج جديد', 'stockLabel': 'مخزون',
   'ordersToday': 'طلبات النهارده', 'salesToday': 'مبيعات النهارده',
   'ordersMonth': 'طلبات الشهر', 'salesMonth': 'مبيعات الشهر',
-  'bestProduct': 'أكتر منتج اتباع', 'lowStock': 'منتجات قربت تخلص', 'incomeMonth': 'دخل الشهر (تم التسليم)', 'avgOrder': 'متوسط الطلب', 'deliveredMonth': 'طلبات اتسلمت', 'waOrderNote': 'مفيش دفع داخل التطبيق. الشراء والتأكيد مباشرة واتساب مع صاحب المتجر، والدفع عند الاستلام.', 'waPayment': 'واتساب / عند الاستلام', 'monthSummary': 'حساب الشهر', 'syncState': 'حالة المزامنة', 'catalogSync': 'منتجاتك وعروضك تتحدث عند كل الناس عند ربط Supabase',
+  'bestProduct': 'أكتر منتج اتباع', 'lowStock': 'منتجات قربت تخلص', 'incomeMonth': 'دخل الشهر (تم التسليم)', 'avgOrder': 'متوسط الطلب', 'deliveredMonth': 'طلبات اتسلمت', 'waOrderNote': 'مفيش دفع داخل التطبيق. الشراء والتأكيد مباشرة مع صاحب المتجر بالوسيلة اللي اختارها، والدفع عند الاستلام.', 'waPayment': 'تواصل مباشر / عند الاستلام', 'monthSummary': 'حساب الشهر', 'syncState': 'حالة المزامنة', 'catalogSync': 'منتجاتك وعروضك تتحدث عند كل الناس عند ربط Supabase',
   'salesChart': 'مبيعات آخر 7 أيام', 'repeatBuyers': 'زبائن بيطلبوا تاني',
   'couponCode': 'الكود', 'couponPercent': 'نسبة الخصم %',
   'addCoupon': 'إضافة كوبون', 'exportOrders': 'تصدير الطلبات CSV',

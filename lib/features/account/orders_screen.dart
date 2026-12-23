@@ -4,6 +4,7 @@ import '../../core/theme/app_colors.dart';
 import '../../data/models/order.dart';
 import '../../core/texts/message_templates.dart';
 import '../../data/services/whatsapp_service.dart';
+import '../../widgets/contact_chooser.dart';
 import '../../data/store/app_store.dart';
 import '../../data/store/store_features.dart';
 import '../../widgets/empty_state.dart';
@@ -57,10 +58,8 @@ class _OrderCard extends StatelessWidget {
             label: Text(t.t('shareInvoice'))),
           if (o.status == 'shipped' || o.status == 'delivered')
             OutlinedButton.icon(
-              onPressed: () => WhatsappService.order(
-                Msg.askReceipt(
-                  o.id.substring(o.id.length - 6)),
-                number: store.settings.whatsapp),
+              onPressed: () => showContact(context, store,
+                Msg.askReceipt(o.id.substring(o.id.length - 6))),
               icon: const Icon(Icons.local_shipping),
               label: Text(t.t('askReceipt'))),
         ]),

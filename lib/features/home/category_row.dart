@@ -7,7 +7,8 @@ class CategoryRow extends StatelessWidget {
   final void Function(Category) onTap;
   const CategoryRow(this.categories, this.arabic, this.onTap, {super.key});
   @override
-  Widget build(BuildContext context) => SizedBox(height: 104,
+  Widget build(BuildContext context) => SizedBox(
+    height: 104 * MediaQuery.textScalerOf(context).scale(1).clamp(1, 1.4),
     child: ListView.separated(
       scrollDirection: Axis.horizontal,
       padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -25,7 +26,8 @@ class CategoryRow extends StatelessWidget {
               children: [
                 Text(c.icon, style: const TextStyle(fontSize: 34)),
                 const SizedBox(height: 6),
-                Text(c.name(arabic), textAlign: TextAlign.center,
+                Text(c.name(arabic), textAlign: TextAlign.center, maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
                   style: const TextStyle(fontWeight: FontWeight.bold,
                     color: AppColors.brown, fontSize: 14)),
               ])));

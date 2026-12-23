@@ -23,7 +23,8 @@ class ProductCard extends StatelessWidget {
             top: Radius.circular(18)),
           child: Stack(children: [
             ProductImage(store.imageFor(p), height: 120),
-            if (p.oldPrice > p.price && p.oldPrice > 0)
+            if (store.settings.showDiscountBadge &&
+                p.oldPrice > p.price && p.oldPrice > 0)
               PositionedDirectional(top: 8, start: 8, child: Container(
                 padding: const EdgeInsets.symmetric(
                     horizontal: 8, vertical: 3),
@@ -41,12 +42,12 @@ class ProductCard extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(fontSize: 16,
                   fontWeight: FontWeight.bold, color: AppColors.brown)),
-              Text(p.stock > 0 && p.stock <= 5
+              Text(store.settings.showLowStock && p.stock > 0 && p.stock <= 5
                   ? '${p.weight} • ${t.t('onlyLeft')} (${p.stock})'
                   : p.weight,
                 maxLines: 1, overflow: TextOverflow.ellipsis,
                 style: TextStyle(fontSize: 13,
-                  color: p.stock > 0 && p.stock <= 5
+                  color: store.settings.showLowStock && p.stock > 0 && p.stock <= 5
                       ? AppColors.danger : AppColors.muted)),
               RatingStars(p.rating),
               const SizedBox(height: 6),

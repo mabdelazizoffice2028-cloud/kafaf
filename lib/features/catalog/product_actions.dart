@@ -3,7 +3,7 @@ import '../../core/texts/app_texts.dart';
 import '../../core/texts/message_templates.dart';
 import '../../core/theme/app_colors.dart';
 import '../../data/models/product.dart';
-import '../../data/services/whatsapp_service.dart';
+import '../../widgets/contact_chooser.dart';
 import '../../data/store/app_store.dart';
 import '../../data/store/store_features.dart';
 import '../../widgets/app_snack.dart';
@@ -47,18 +47,17 @@ class _State extends State<ProductActions> {
       SizedBox(width: double.infinity, height: 56,
         child: ElevatedButton.icon(
         style: ElevatedButton.styleFrom(
-          backgroundColor: AppColors.whatsapp),
-        onPressed: () => WhatsappService.order(
-          Msg.product(p.nameAr, p.weight, p.price.toInt()),
-          number: store.settings.whatsapp),
+          backgroundColor: AppColors.whatsapp,
+          foregroundColor: AppColors.ink),
+        onPressed: () => showContact(context, store,
+          Msg.product(p.nameAr, p.weight, p.price.toInt())),
         icon: const Icon(Icons.chat, size: 26),
-        label: Text(t.t('waOrderBig'),
+        label: Text(t.t('orderNowContact'),
           style: const TextStyle(fontSize: 18)))),
       TextButton(
         style: TextButton.styleFrom(minimumSize: const Size(0, 48)),
-        onPressed: () => WhatsappService.order(
-          Msg.ask(p.nameAr), number: store.settings.whatsapp),
-        child: Text(t.t('askWhatsapp'),
+        onPressed: () => showContact(context, store, Msg.ask(p.nameAr)),
+        child: Text(t.t('askProduct'),
           style: const TextStyle(fontSize: 16))),
       if (p.stock <= 0)
         OutlinedButton.icon(

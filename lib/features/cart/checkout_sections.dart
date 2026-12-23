@@ -3,7 +3,7 @@ import '../../core/texts/app_texts.dart';
 import '../../core/texts/message_templates.dart';
 import '../../core/theme/app_colors.dart';
 import '../../data/models/saved_address.dart';
-import '../../data/services/whatsapp_service.dart';
+import '../../widgets/contact_chooser.dart';
 import '../../data/store/app_store.dart';
 import '../../data/store/store_settings.dart';
 export 'checkout_totals.dart';
@@ -34,12 +34,11 @@ class CheckoutSections extends StatelessWidget {
           onChanged: (v) { if (v != null) store.selectZone(v); },
           title: Text(z.name, style: const TextStyle(fontSize: 16)),
           subtitle: Text([
+            store.feeLabel(z),
             z.isPickup ? t.t('pickup') : t.t('homeDelivery'),
             if (z.isPickup && z.pickupPlace.isNotEmpty) z.pickupPlace,
-            if (z.note.isNotEmpty) z.note].join(' • ')),
-          secondary: Text(store.feeLabel(z),
-            style: const TextStyle(fontWeight: FontWeight.bold,
-              color: AppColors.oliveDark)))),
+            if (z.note.isNotEmpty) z.note].join(' • '),
+            style: const TextStyle(color: AppColors.oliveDark)))),
       const SizedBox(height: 8),
       Card(color: AppColors.beige, child: Padding(
         padding: const EdgeInsets.all(12),
@@ -56,17 +55,17 @@ class CheckoutSections extends StatelessWidget {
               ElevatedButton.icon(
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColors.whatsapp,
+                  foregroundColor: AppColors.ink,
                   minimumSize: const Size(0, 48)),
-                onPressed: () => WhatsappService.order(
-                  Msg.shippingAsk(store.selectedZone?.name ?? ''),
-                  number: store.settings.whatsapp),
+                onPressed: () => showContact(context, store,
+                  Msg.shippingAsk(store.selectedZone?.name ?? '')),
                 icon: const Icon(Icons.chat),
                 label: Text(t.t('askFeeWa'))),
               OutlinedButton.icon(
                 style: OutlinedButton.styleFrom(
                   minimumSize: const Size(0, 48)),
-                onPressed: () => WhatsappService.order(
-                  Msg.outsideEgypt(), number: store.settings.whatsapp),
+                onPressed: () => showContact(
+                  context, store, Msg.outsideEgypt()),
                 icon: const Icon(Icons.public),
                 label: Text(t.t('outsideEgypt'))),
             ]),

@@ -3,7 +3,7 @@ import '../core/texts/app_texts.dart';
 import '../core/texts/message_templates.dart';
 import '../core/theme/app_colors.dart';
 import '../core/theme/app_theme.dart';
-import '../data/services/whatsapp_service.dart';
+import '../widgets/contact_chooser.dart';
 import '../data/store/app_store.dart';
 import '../features/account/account_screen.dart';
 import '../features/cart/cart_screen.dart';
@@ -11,6 +11,7 @@ import '../features/catalog/catalog_screen.dart';
 import '../features/favorites/favorites_screen.dart';
 import '../features/home/home_screen.dart';
 import '../widgets/kafaf_logo.dart';
+import '../widgets/shop_banner.dart';
 class AppShell extends StatefulWidget {
   final AppStore store;
   const AppShell(this.store, {super.key});
@@ -51,12 +52,16 @@ class _State extends State<AppShell> {
               child: const Icon(Icons.notifications)),
               onPressed: () => setState(() => index = 4)),
           ]),
-        body: ListenableBuilder(listenable: store,
-          builder: (_, __) => IndexedStack(index: index, children: pages)),
-        floatingActionButton: FloatingActionButton(
-          backgroundColor: AppColors.whatsapp,
-          onPressed: () => WhatsappService.order(Msg.hello(), number: store.settings.whatsapp),
-          child: const Icon(Icons.chat, color: AppColors.white)),
+        body: ListenableBuilder(listenable: store, builder: (_, __) =>
+          Column(children: [ShopBanner(store),
+            Expanded(child: IndexedStack(index: index, children: pages))])),
+        floatingActionButton: store.settings.showContactFab
+          ? FloatingActionButton(
+            backgroundColor: AppColors.whatsapp,
+            tooltip: t.t('contactUs'),
+            onPressed: () => showContact(context, store, Msg.hello()),
+            child: const Icon(Icons.chat, color: AppColors.ink))
+          : null,
         bottomNavigationBar: NavigationBar(
           selectedIndex: index,
           onDestinationSelected: (i) => setState(() => index = i),

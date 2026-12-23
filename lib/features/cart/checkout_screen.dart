@@ -2,16 +2,14 @@ import 'package:flutter/material.dart';
 import '../../core/texts/app_texts.dart';
 import '../../core/texts/message_templates.dart';
 import '../../data/models/saved_address.dart';
-import '../../data/services/whatsapp_service.dart';
+import '../../widgets/contact_chooser.dart';
 import '../../data/store/app_store.dart';
 import '../../data/store/store_features.dart';
-import '../../data/store/store_orders.dart';
-import '../../data/store/store_sync.dart';
+import '../../data/store/store_orders.dart'; import '../../data/store/store_sync.dart';
 import '../../widgets/app_snack.dart'; import 'checkout_sections.dart';
 class CheckoutScreen extends StatefulWidget {
   final AppStore store; const CheckoutScreen(this.store, {super.key});
-  @override State<CheckoutScreen> createState() => _State();
-}
+  @override State<CheckoutScreen> createState() => _State(); }
 class _State extends State<CheckoutScreen> {
   final name = TextEditingController(), phone = TextEditingController(),
       address = TextEditingController(), notes = TextEditingController(),
@@ -23,10 +21,8 @@ class _State extends State<CheckoutScreen> {
   bool saveAddr = false, busy = false;
   @override void dispose() {
     for (final c in [name, phone, address, notes, gift]) { c.dispose(); }
-    super.dispose();
-  }
-  @override
-  Widget build(BuildContext context) {
+    super.dispose(); }
+  @override Widget build(BuildContext context) {
     final store = widget.store, t = Texts(store.arabic);
     return Scaffold(appBar: AppBar(title: Text(t.t('checkout'))),
       body: ListenableBuilder(listenable: store, builder: (_, __) =>
@@ -47,15 +43,22 @@ class _State extends State<CheckoutScreen> {
             child: Text(busy ? '...' : t.t('placeOrder'))), ])));
   }
   Widget _field(TextEditingController c, String label,
-      {bool phone = false, String? hint}) =>
-    Padding(padding: const EdgeInsets.only(bottom: 12), child: TextField(controller: c,
-        keyboardType: phone ? TextInputType.phone : TextInputType.text,
-        autofillHints: phone ? const [AutofillHints.telephoneNumber] : null,
-        decoration: InputDecoration(labelText: label, hintText: hint)));
+      {bool phone = false, String? hint}) => Padding(
+    padding: const EdgeInsets.only(bottom: 12),
+    child: TextField(controller: c,
+      keyboardType: phone ? TextInputType.phone : TextInputType.text,
+      autofillHints: phone ? const [AutofillHints.telephoneNumber] : null,
+      decoration: InputDecoration(labelText: label, hintText: hint)));
   Future<void> _submit() async {
     final store = widget.store, t = Texts(store.arabic);
     if (store.cart.isEmpty) {
       showAppSnack(context, t.t('errEmptyCart')); return; }
+    if (!store.settings.storeOpen) {
+      showAppSnack(context, t.t('storeClosed')); return; }
+    if (store.settings.minOrder > 0 &&
+        store.subtotal < store.settings.minOrder) {
+      showAppSnack(context, '${t.t('minOrderMsg')} '
+        '${store.settings.minOrder.toInt()} ${store.currency}'); return; }
     if (name.text.trim().isEmpty || address.text.trim().isEmpty) {
       showAppSnack(context, t.t('fillRequired')); return; }
     var digits = phone.text.replaceAll(RegExp(r'[^0-9]'), '');
@@ -63,8 +66,7 @@ class _State extends State<CheckoutScreen> {
     if (digits.startsWith('20') && digits.length == 12) {
       digits = '0${digits.substring(2)}'; }
     if (!RegExp(r'^01[0-9]{9}$').hasMatch(digits)) {
-      showAppSnack(context, t.t('errPhone')); return;
-    }
+      showAppSnack(context, t.t('errPhone')); return; }
     setState(() => busy = true);
     try {
       final itemsText = store.cart.entries.map((e) =>
@@ -75,26 +77,24 @@ class _State extends State<CheckoutScreen> {
       if (saveAddr) store.saveAddress(SavedAddress(id: order.id,
         label: order.governorate, name: order.name, phone: order.phone,
         governorate: order.governorate, address: order.address));
-      if (store.settings.notifyWhatsapp) {
-        WhatsappService.order(Msg.order(itemsText, order.total.toInt(),
+      if (store.settings.notifyWhatsapp && mounted) {
+        await showContact(context, store,
+          Msg.order(itemsText, order.total.toInt(),
           order.name, order.phone, order.address,
           order.zoneName.isEmpty ? order.governorate : order.zoneName,
           order.gift,
           shipping: order.feeIsRange
-              ? '${order.feeMin.toInt()}-${order.feeMax.toInt()} '
-                  '${store.currency}'
-              : '${order.shippingFee.toInt()} ${store.currency}'),
-          number: store.settings.whatsapp);
+              ? '${order.feeMin.toInt()}-${order.feeMax.toInt()} ${store.currency}'
+              : '${order.shippingFee.toInt()} ${store.currency}'));
       }
-      store.flushSync(); // WhatsApp first, light sync after
+      store.flushSync();
       if (!mounted) return;
       await showDialog(context: context, builder: (_) => AlertDialog(
         content: Text(t.t('orderDone')),
         actions: [TextButton(onPressed: () => Navigator.pop(context),
           child: Text(t.t('ok')))]));
       if (mounted) Navigator.pop(context);
-    } catch (_) {
-      if (mounted) showAppSnack(context, t.t('errGeneric'));
+    } catch (_) { if (mounted) showAppSnack(context, t.t('errGeneric'));
     } finally { if (mounted) setState(() => busy = false); }
   }
 }
