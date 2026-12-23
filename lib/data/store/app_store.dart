@@ -1,6 +1,6 @@
 import 'package:flutter/foundation.dart'; import '../../core/texts/app_texts.dart';
 import '../models/category.dart'; import '../models/admin_account.dart';
-import '../models/coupon_rule.dart'; import '../models/admin_device.dart';
+import '../models/coupon_rule.dart'; import '../models/inventory.dart'; import '../models/admin_device.dart';
 import '../models/customer_account.dart'; import '../models/library_image.dart';
 import '../models/delivery_zone.dart'; import '../models/shop_settings.dart';
 import '../models/order.dart'; import '../models/product.dart';
@@ -47,6 +47,8 @@ class AppStore extends ChangeNotifier {
   Map<String, int> weeklyVisits = {}, productViews = {}, productOrders = {};
   int catalogVersion = 0;
   bool visitCounted = false;
+  List<InventoryRecord> inventory = [];
+  List<InventoryMovement> inventoryLog = [];
   Texts get texts => Texts(arabic);
   CustomerAccount? get currentCustomer {
     for (final c in customers) {

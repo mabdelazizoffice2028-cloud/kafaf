@@ -3,6 +3,11 @@ import 'dart:io';
 /// File logic only (no UI/texts/colours): content fingerprint used to
 /// detect the same photo uploaded twice, whatever its file name is.
 class ImageFileService {
+  static int sizeOf(String path) {
+    try {
+      return path.startsWith('/') ? File(path).lengthSync() : 0;
+    } catch (_) { return 0; }
+  }
   static String fingerprint(String path) {
     try {
       if (!path.startsWith('/')) return '';

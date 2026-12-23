@@ -16,7 +16,7 @@ class PlatformService {
     } catch (_) { return false; }
   }
   /// Attach a product photo from gallery/camera. Native side compresses
-  /// (max 1024px, JPEG) into app-private storage and returns its path,
+  /// (max 800px, JPEG 72) before saving, so uploads stay small into app-private storage and returns its path,
   /// or null when the owner cancels. Never throws.
   static Future<String?> pickProductImage({bool camera = false}) async {
     try {

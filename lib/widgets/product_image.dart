@@ -4,7 +4,8 @@ import '../core/texts/app_texts.dart';
 import '../core/theme/app_colors.dart';
 import '../data/services/image_cache_service.dart';
 
-/// Cached thumbnail (decode capped to display size), clear
+/// Full photo, original aspect, never cropped (contain only);
+/// cached thumbnail (decode capped to display size), clear
 /// placeholder when missing/broken, alt text for accessibility.
 class ProductImage extends StatelessWidget {
   final String image;
@@ -25,7 +26,7 @@ class ProductImage extends StatelessWidget {
           final path = snap.data;
           if (path != null && path.isNotEmpty) {
             return Image.file(File(path), height: height,
-              width: double.infinity, fit: BoxFit.cover,
+              width: double.infinity, fit: BoxFit.contain,
               cacheWidth: cacheW, semanticLabel: alt,
               errorBuilder: (_, __, ___) => _fallback(context));
           }
@@ -34,24 +35,25 @@ class ProductImage extends StatelessWidget {
               child: const ColoredBox(color: AppColors.beige));
           }
           return Image.network(image, height: height,
-            width: double.infinity, fit: BoxFit.cover,
+            width: double.infinity, fit: BoxFit.contain,
             cacheWidth: cacheW, semanticLabel: alt,
             errorBuilder: (_, __, ___) => _fallback(context));
         });
     } else if (image.startsWith('/')) {
       child = Image.file(File(image), height: height,
-        width: double.infinity, fit: BoxFit.cover,
+        width: double.infinity, fit: BoxFit.contain,
         cacheWidth: cacheW, semanticLabel: alt,
         errorBuilder: (_, __, ___) => _fallback(context));
     } else if (image.isEmpty) {
       child = _fallback(context);
     } else {
       child = Image.asset(image, height: height,
-        width: double.infinity, fit: BoxFit.cover,
+        width: double.infinity, fit: BoxFit.contain,
         cacheWidth: cacheW, semanticLabel: alt,
         errorBuilder: (_, __, ___) => _fallback(context));
     }
-    return Semantics(label: alt, image: true, child: child);
+    return Semantics(label: alt, image: true,
+        child: ColoredBox(color: AppColors.beige, child: child));
   }
   Widget _fallback(BuildContext context) => Container(
     height: height, color: AppColors.beige,

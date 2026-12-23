@@ -1,14 +1,14 @@
-import 'dart:convert'; import '../models/admin_account.dart'; import '../models/admin_device.dart'; import '../models/coupon_rule.dart';
+import 'dart:convert'; import '../models/admin_account.dart'; import '../models/admin_device.dart'; import '../models/coupon_rule.dart'; import '../models/inventory.dart';
 import '../models/customer_account.dart'; import '../models/library_image.dart';
 import '../models/delivery_zone.dart'; import '../models/shop_settings.dart';
 import '../models/order.dart'; import '../models/product.dart';
 import '../models/review.dart'; import '../models/saved_address.dart'; import '../models/subscription.dart';
 import '../services/platform_service.dart'; import 'app_store.dart';
-import 'store_admin_session.dart'; import 'store_sync.dart'; import 'store_stats.dart'; 
+import 'store_admin_session.dart'; import 'store_sync.dart'; import 'store_stats.dart'; import 'store_inventory.dart'; 
 /// Persistence only: safe load + save.
 extension StorePersistence on AppStore {
   Future<void> load() async {
-    final raw = await PlatformService.load(); if (raw == null || raw.isEmpty) { loaded = true; recordVisit(); refresh(); return; }
+    final raw = await PlatformService.load(); if (raw == null || raw.isEmpty) { ensureInventory(); loaded = true; recordVisit(); refresh(); return; }
     try {
       final j = jsonDecode(raw) as Map<String, dynamic>;
       List<T> list<T>(String k, T Function(Map<String, dynamic>) f) =>
@@ -58,6 +58,9 @@ extension StorePersistence on AppStore {
         couponRules = (j['couponRules'] as Map).map((k, v) => MapEntry(
             '$k', CouponRule.fromJson(v as Map<String, dynamic>)));
       }
+      inventory = list('inventory', InventoryRecord.fromJson);
+      inventoryLog = list('inventoryLog', InventoryMovement.fromJson);
+      ensureInventory();
       loaded = true; recordVisit(); refresh();
       flushSync();
     } catch (_) { loaded = true; } // bad data: keep seed, never crash
@@ -86,6 +89,8 @@ extension StorePersistence on AppStore {
         'syncQueue': syncQueue, 'weeklyVisits': weeklyVisits,
         'productViews': productViews, 'productOrders': productOrders, 'catalogVersion': catalogVersion,
         'couponRules': couponRules.map((k, v) => MapEntry(k, v.toJson())),
+        'inventory': inventory.map((e) => e.toJson()).toList(),
+        'inventoryLog': inventoryLog.map((e) => e.toJson()).toList(),
       }));
     } catch (_) {}
   }

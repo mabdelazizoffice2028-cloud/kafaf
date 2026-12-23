@@ -5,9 +5,8 @@ import '../../data/store/store_images.dart';
 import '../../widgets/image_preview.dart';
 import '../../widgets/product_image.dart';
 
-/// Customer gallery: main photo (tap = zoom) + thumbnails of other
-/// photos from the same category when available. Cached thumbs,
-/// clear placeholder, no broken-image icons.
+/// Customer gallery: the product's own photos, full and uncropped,
+/// main photo (tap = zoom) + thumbnails to switch between them.
 class ProductGallery extends StatefulWidget {
   final AppStore store;
   final Product product;
@@ -20,13 +19,8 @@ class _State extends State<ProductGallery> {
   Widget build(BuildContext context) {
     final store = widget.store, p = widget.product;
     final main = chosen ?? store.imageFor(p);
-    final others = <String>{
-      for (final o in store.products)
-        if (o.categoryId == p.categoryId &&
-            store.imageFor(o).isNotEmpty &&
-            store.imageFor(o) != store.imageFor(p))
-          store.imageFor(o),
-    }.take(6).toList();
+    final all = store.imagesFor(p);
+    final others = all.skip(1).toList();
     return Column(children: [
       InkWell(
         onTap: main.isEmpty
@@ -40,7 +34,7 @@ class _State extends State<ProductGallery> {
         const SizedBox(height: 8),
         SizedBox(height: 64, child: ListView(
           scrollDirection: Axis.horizontal, children: [
-          for (final img in [store.imageFor(p), ...others])
+          for (final img in all)
             Padding(padding: const EdgeInsetsDirectional.only(end: 8),
               child: InkWell(
                 onTap: () => setState(() => chosen = img),

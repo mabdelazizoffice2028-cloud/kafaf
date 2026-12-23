@@ -23,6 +23,9 @@ class _State extends State<AdminContact> {
   late final addr = TextEditingController(text: s.address);
   late final hours = TextEditingController(text: s.workingHours);
   late final announce = TextEditingController(text: s.announcement);
+  late final maxImg = TextEditingController(text: '${s.maxProductImages}');
+  late final lowStock = TextEditingController(
+      text: s.lowStockThreshold.toInt().toString());
   late final minOrd = TextEditingController(
       text: s.minOrder.toInt().toString());
   @override void dispose() {
@@ -63,6 +66,8 @@ class _State extends State<AdminContact> {
       adminSwitch(t.t('showContactFab'), s.showContactFab,
         (v) => setState(() => s.showContactFab = v)),
       adminField(minOrd, t.t('minOrder'), number: true),
+      adminField(maxImg, t.t('maxImages'), number: true),
+      adminField(lowStock, t.t('lowStockThreshold'), number: true),
       adminSwitch(t.t('showDiscountBadge'), s.showDiscountBadge,
         (v) => setState(() => s.showDiscountBadge = v)),
       adminSwitch(t.t('showLowStock'), s.showLowStock,
@@ -81,6 +86,8 @@ class _State extends State<AdminContact> {
     s.workingHours = hours.text.trim();
     s.announcement = announce.text.trim();
     s.minOrder = double.tryParse(minOrd.text) ?? 0;
+    s.maxProductImages = int.tryParse(maxImg.text) ?? 0;
+    s.lowStockThreshold = double.tryParse(lowStock.text) ?? 0;
     if (s.telegramDisplay.isEmpty) s.telegramDisplay = s.telegram;
     widget.store.saveSettings(s);
     showAppSnack(context, t.t('saved'));

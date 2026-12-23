@@ -14,7 +14,7 @@ class ShopOrder {
   final String governorate, gift, zoneName, deliveryType;
   final double shippingFee, discountAmount, feeMin, feeMax;
   double actualShippingFee;
-  bool feeIsRange, readByAdmin, synced;
+  bool feeIsRange, readByAdmin, synced, stockDeducted;
   Map<String, String> statusDates;
   final int pointsEarned;
   final List<OrderItem> items;
@@ -29,7 +29,8 @@ class ShopOrder {
     this.zoneName = '', this.deliveryType = 'delivery',
     this.feeMin = 0, this.feeMax = 0, this.feeIsRange = false,
     this.actualShippingFee = -1, this.readByAdmin = false,
-    this.synced = false, Map<String, String>? statusDates})
+    this.synced = false, this.stockDeducted = false,
+    Map<String, String>? statusDates})
       : statusDates = statusDates ?? {};
   Map<String, dynamic> toJson() => {'id': id, 'name': name, 'phone': phone,
     'address': address, 'notes': notes, 'payment': payment,
@@ -41,6 +42,7 @@ class ShopOrder {
     'feeMin': feeMin, 'feeMax': feeMax, 'feeIsRange': feeIsRange,
     'actualShippingFee': actualShippingFee,
     'readByAdmin': readByAdmin, 'synced': synced,
+    'stockDeducted': stockDeducted,
     'statusDates': statusDates};
   factory ShopOrder.fromJson(Map<String, dynamic> j) => ShopOrder(
     id: j['id'] as String, name: j['name'] as String,
@@ -63,6 +65,7 @@ class ShopOrder {
     actualShippingFee: ((j['actualShippingFee'] ?? -1) as num).toDouble(),
     readByAdmin: (j['readByAdmin'] ?? false) as bool,
     synced: (j['synced'] ?? false) as bool,
+    stockDeducted: (j['stockDeducted'] ?? false) as bool,
     statusDates: ((j['statusDates'] ?? {}) as Map)
         .map((k, v) => MapEntry('$k', '$v')));
 }

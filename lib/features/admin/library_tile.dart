@@ -31,7 +31,8 @@ class LibraryTile extends StatelessWidget {
       subtitle: Text('${t.t('usedBy')} ${used.length} '
           '${t.t('productsWord')}'
           '${used.isEmpty ? '' : ': ${used.map((p) => p.nameAr).join(', ')}'}'
-          '${img.category.isEmpty ? '' : ' • ${img.category}'}'),
+          '${img.category.isEmpty ? '' : ' • ${img.category}'}'
+          '${img.sizeBytes > 0 ? ' • ${(img.sizeBytes / 1024).round()} KB' : ''}'),
       onTap: onChoose,
       trailing: Row(mainAxisSize: MainAxisSize.min, children: [
         Checkbox(value: selected, onChanged: (v) => onSelect(v ?? false)),

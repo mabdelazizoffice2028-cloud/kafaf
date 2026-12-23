@@ -90,3 +90,18 @@ alter table public.shop_stats enable row level security;
 -- Policies at link time: anon may upsert counters only (or use an
 -- increment RPC); owner/admin reads. Images: compressed in-app
 -- (max 1024px JPEG) before upload, cached on customer phones.
+-- Independent inventory register (2026-12-23): stock is recorded
+-- here only, never in the product form. brought_total = جاب كذا,
+-- remaining = باقي عنده كذا, units_per_pack = عدد كذا في العبوة.
+create table if not exists public.inventory (
+  id text primary key references public.products(id),
+  brought_total numeric default 0, remaining numeric default 0,
+  units_per_pack numeric default 0, unit text default '',
+  pack_name text default '', updated_at timestamptz default now());
+alter table public.inventory enable row level security;
+-- Images are compressed/shrunk in-app (max 800px, JPEG 72) before
+-- upload; image_url on products is optional only.
+-- Admin-set limits live in shop_settings.settings_json:
+-- maxProductImages (0 = unlimited), lowStockThreshold (0 = off).
+-- product_images rows carry name/category/alt_text/size_bytes.
+-- Orders deduct inventory only on admin confirmation.

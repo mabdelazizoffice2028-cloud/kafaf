@@ -1,6 +1,7 @@
 class Product {
   final String id, categoryId, nameAr, nameEn, descAr, weight, image;
   final String batch, harvest, imageId;
+  final List<String> imageIds;
   final double price, oldPrice, rating;
   final int stock, sold;
   final bool active, featured;
@@ -9,12 +10,14 @@ class Product {
     required this.weight, required this.price, this.oldPrice = 0,
     this.image = '', this.stock = 20, this.sold = 0,
     this.rating = 4.8, this.active = true, this.featured = false,
-    this.batch = '', this.harvest = '', this.imageId = ''});
+    this.batch = '', this.harvest = '', this.imageId = '',
+    this.imageIds = const []});
   String name(bool ar) => ar ? nameAr : nameEn;
   Product copyWith({double? price, double? oldPrice, int? stock,
       bool? active, bool? featured, String? nameAr, String? nameEn,
       String? categoryId, String? weight, String? image, String? descAr,
-      String? batch, String? harvest, String? imageId}) => Product(
+      String? batch, String? harvest, String? imageId,
+      List<String>? imageIds}) => Product(
     id: id, categoryId: categoryId ?? this.categoryId,
     nameAr: nameAr ?? this.nameAr, nameEn: nameEn ?? this.nameEn,
     descAr: descAr ?? this.descAr, weight: weight ?? this.weight,
@@ -23,12 +26,14 @@ class Product {
     sold: sold, rating: rating, active: active ?? this.active,
     featured: featured ?? this.featured, batch: batch ?? this.batch,
     harvest: harvest ?? this.harvest,
-    imageId: imageId ?? this.imageId);
+    imageId: imageId ?? this.imageId,
+    imageIds: imageIds ?? this.imageIds);
   Map<String, dynamic> toJson() => {'id': id, 'categoryId': categoryId,
     'nameAr': nameAr, 'nameEn': nameEn, 'descAr': descAr, 'weight': weight,
     'price': price, 'oldPrice': oldPrice, 'image': image, 'stock': stock,
     'sold': sold, 'rating': rating, 'active': active, 'featured': featured,
-    'batch': batch, 'harvest': harvest, 'imageId': imageId};
+    'batch': batch, 'harvest': harvest, 'imageId': imageId,
+    'imageIds': imageIds};
   factory Product.fromJson(Map<String, dynamic> j) => Product(
     id: j['id'] as String, categoryId: j['categoryId'] as String,
     nameAr: j['nameAr'] as String, nameEn: (j['nameEn'] ?? '') as String,
@@ -42,5 +47,6 @@ class Product {
     featured: (j['featured'] ?? false) as bool,
     batch: (j['batch'] ?? '') as String,
     harvest: (j['harvest'] ?? '') as String,
-    imageId: (j['imageId'] ?? j['image_id'] ?? '') as String);
+    imageId: (j['imageId'] ?? j['image_id'] ?? '') as String,
+    imageIds: ((j['imageIds'] ?? []) as List).map((e) => '$e').toList());
 }

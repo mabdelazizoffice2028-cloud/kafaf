@@ -1,62 +1,73 @@
 import 'package:flutter/material.dart';
 import '../../core/texts/app_texts.dart';
-import '../../data/models/library_image.dart';
 import '../../data/services/platform_service.dart';
 import '../../data/store/app_store.dart';
 import '../../data/store/store_images.dart';
 import '../../widgets/product_image.dart';
 import 'admin_field.dart';
-import 'image_library_sheet.dart';
+import 'product_image_order.dart';
 
-/// Product photo: attach from gallery/camera (saved once into the
-/// named library), choose an existing library image, or paste a URL.
+/// Product photos: choose from a dropdown of the image library
+/// (picture + name together), more than one per product, upload
+/// new ones compressed into the library, URL optional only.
+/// At least one photo is required to save (checked in the form).
 class ProductImageField extends StatelessWidget {
   final AppStore store;
-  final String imagePath;
+  final List<String> selectedIds;
   final TextEditingController url;
-  final ValueChanged<LibraryImage> onPicked;
-  final VoidCallback onRemove;
+  final ValueChanged<List<String>> onChanged;
   const ProductImageField(this.store, {super.key,
-    required this.imagePath, required this.url,
-    required this.onPicked, required this.onRemove});
+    required this.selectedIds, required this.url,
+    required this.onChanged});
   @override
   Widget build(BuildContext context) {
     final t = Texts(store.arabic);
+    final library = store.searchLibrary('', '', byName: true);
     return Column(crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-      if (imagePath.isNotEmpty)
-        ClipRRect(borderRadius: BorderRadius.circular(14),
-          child: ProductImage(imagePath, height: 180)),
-      const SizedBox(height: 12),
+      Text(t.t('chooseFromLibrary'),
+          style: const TextStyle(fontWeight: FontWeight.bold)),
+      DropdownButton<String>(isExpanded: true, value: null,
+        hint: Text(t.t('chooseImage')),
+        items: [for (final img in library)
+          DropdownMenuItem(value: img.id, child: Row(children: [
+            SizedBox(width: 44,
+                child: ProductImage(img.path, height: 36, alt: img.alt)),
+            const SizedBox(width: 10),
+            Expanded(child: Text(img.name,
+                overflow: TextOverflow.ellipsis)),
+            if (selectedIds.contains(img.id))
+              const Icon(Icons.check_circle, size: 18),
+          ]))],
+        onChanged: (id) {
+          if (id == null || selectedIds.contains(id)) return;
+          final max = store.settings.maxProductImages;
+          if (max > 0 && selectedIds.length >= max) return;
+          onChanged([...selectedIds, id]);
+        }),
+      if (library.isEmpty) Text(t.t('libraryEmpty')),
+      const SizedBox(height: 8),
+      ProductImageOrder(store, selectedIds, onChanged),
+      const SizedBox(height: 8),
       Wrap(spacing: 8, runSpacing: 8, children: [
-        ElevatedButton.icon(
-          onPressed: () => _attach(context, false),
+        ElevatedButton.icon(onPressed: () => _attach(context, false),
           icon: const Icon(Icons.attach_file),
           label: Text(t.t('attachImage'))),
-        OutlinedButton.icon(
-          onPressed: () => _attach(context, true),
+        OutlinedButton.icon(onPressed: () => _attach(context, true),
           icon: const Icon(Icons.photo_camera),
           label: Text(t.t('fromCamera'))),
-        OutlinedButton.icon(
-          onPressed: () async {
-            final img = await showImageLibrary(context, store);
-            if (img != null) onPicked(img);
-          },
-          icon: const Icon(Icons.photo_library),
-          label: Text(t.t('chooseFromLibrary'))),
-        if (imagePath.isNotEmpty)
-          TextButton.icon(onPressed: onRemove,
-            icon: const Icon(Icons.delete_outline),
-            label: Text(t.t('removeImage'))),
       ]),
       const SizedBox(height: 8),
       adminField(url, t.t('imageUrl')),
+      Text(t.t('imageCompressedNote'),
+          style: const TextStyle(fontSize: 12)),
+      Text(t.t('needOneImage'), style: const TextStyle(fontSize: 12)),
     ]);
   }
   Future<void> _attach(BuildContext context, bool camera) async {
     final t = Texts(store.arabic);
     final path = await PlatformService.pickProductImage(camera: camera);
-    if (path == null || !context.mounted) return; // cancelled
+    if (path == null || !context.mounted) return;
     final c = TextEditingController();
     final name = await showDialog<String>(context: context,
       builder: (_) => AlertDialog(title: Text(t.t('imageName')),
@@ -64,11 +75,14 @@ class ProductImageField extends StatelessWidget {
         actions: [
           TextButton(onPressed: () => Navigator.pop(context),
             child: Text(t.t('cancel'))),
-          ElevatedButton(
-            onPressed: () => Navigator.pop(context,
-                c.text.trim().isEmpty ? null : c.text.trim()),
+          ElevatedButton(onPressed: () => Navigator.pop(context,
+              c.text.trim().isEmpty ? null : c.text.trim()),
             child: Text(t.t('save'))),
         ]));
-    if (name != null) onPicked(store.addLibraryImage(name, path));
+    if (name == null) return;
+    final img = store.addLibraryImage(name, path);
+    if (!selectedIds.contains(img.id)) {
+      onChanged([...selectedIds, img.id]);
+    }
   }
 }

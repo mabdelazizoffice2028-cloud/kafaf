@@ -6,6 +6,8 @@ import 'app_store.dart';
 import 'store_persistence.dart';
 import 'store_stats.dart';
 import 'store_cart.dart';
+import 'store_inventory.dart';
+import 'store_inventory_extra.dart';
 
 /// Order/review/product-admin logic only.
 extension StoreOrders on AppStore {
@@ -37,11 +39,8 @@ extension StoreOrders on AppStore {
       loyaltyPoints -= (loyaltyPoints ~/ settings.loyaltyRedeemPoints) *
           settings.loyaltyRedeemPoints;
     }
-    for (final e in cart.entries) {
-      final i = products.indexWhere((p) => p.id == e.key);
-      if (i >= 0) products[i] = products[i]
-          .copyWith(stock: (products[i].stock - e.value).clamp(0, 9999));
-    }
+    // Stock does NOT deduct yet: only when the admin confirms
+    // the order (preparing/shipped/delivered) in setOrderStatus.
     recordProductOrders({for (final e in order.items) e.productId: e.qty});
     consumeCoupon();
     cart = {}; couponPercent = 0; bundleDiscount = 0; usePoints = false;
@@ -62,6 +61,15 @@ extension StoreOrders on AppStore {
     refresh(); persist();
   }
   void setOrderStatus(ShopOrder o, String s) {
+    const confirmed = {'preparing', 'shipped', 'delivered'};
+    if (confirmed.contains(s) && !o.stockDeducted) {
+      deductInventory({for (final i in o.items) i.productId: i.qty});
+      o.stockDeducted = true;
+    }
+    if (s == 'rejected' && o.stockDeducted) {
+      restockInventory({for (final i in o.items) i.productId: i.qty});
+      o.stockDeducted = false;
+    }
     o.status = s;
     o.statusDates[s] = DateTime.now().toIso8601String();
     enqueueOrder(o);
@@ -70,12 +78,10 @@ extension StoreOrders on AppStore {
   }
   void upsertProduct(Product p) { catalogVersion++;
     final i = products.indexWhere((e) => e.id == p.id);
-    final wasOut = i >= 0 && products[i].stock <= 0;
-    if (i >= 0) { products[i] = p; } else { products.insert(0, p); }
-    if (wasOut && p.stock > 0 && notifyMe.contains(p.id)) {
-      notifications.insert(0, '${p.nameAr} ${texts.t('backInStock')}');
-      notifyMe.remove(p.id);
-    }
+    final kept = i >= 0 ? products[i].stock : 0;
+    final saved = p.copyWith(stock: kept);
+    if (i >= 0) { products[i] = saved; } else { products.insert(0, saved); }
+    ensureInventory();
     enqueueProduct(p);
     refresh(); persist();
   }

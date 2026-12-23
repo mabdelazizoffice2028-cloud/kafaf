@@ -6,6 +6,7 @@ class ShopSettings {
   String instagram, website, address, workingHours, announcement;
   bool storeOpen, announcementOn, showContactFab;
   bool showDiscountBadge, showLowStock; double minOrder;
+  int maxProductImages; double lowStockThreshold;
   String currency, trustText, storyText, faqText, shippingText;
   String returnsText, outsideEgyptText, benefitsText;
   double freeShippingOver, loyaltyRedeemValue;
@@ -20,7 +21,8 @@ class ShopSettings {
     this.announcement = '', this.storeOpen = true,
     this.announcementOn = false, this.showContactFab = true,
     this.showDiscountBadge = false, this.showLowStock = false,
-    this.minOrder = 0, this.currency = '', this.trustText = '',
+    this.minOrder = 0, this.maxProductImages = 0,
+    this.lowStockThreshold = 0, this.currency = '', this.trustText = '',
     this.storyText = '', this.faqText = '', this.shippingText = '',
     this.returnsText = '', this.outsideEgyptText = '',
     this.benefitsText = '', this.freeShippingOver = 200,
@@ -40,7 +42,9 @@ class ShopSettings {
     'announcement': announcement, 'storeOpen': storeOpen,
     'announcementOn': announcementOn, 'showContactFab': showContactFab,
     'showDiscountBadge': showDiscountBadge, 'showLowStock': showLowStock,
-    'minOrder': minOrder, 'currency': currency, 'trustText': trustText,
+    'minOrder': minOrder, 'maxProductImages': maxProductImages,
+    'lowStockThreshold': lowStockThreshold,
+    'currency': currency, 'trustText': trustText,
     'storyText': storyText, 'faqText': faqText,
     'shippingText': shippingText, 'returnsText': returnsText,
     'outsideEgyptText': outsideEgyptText, 'benefitsText': benefitsText,
@@ -73,6 +77,8 @@ class ShopSettings {
     showDiscountBadge: (j['showDiscountBadge'] ?? false) as bool,
     showLowStock: (j['showLowStock'] ?? false) as bool,
     minOrder: ((j['minOrder'] ?? 0) as num).toDouble(),
+    maxProductImages: ((j['maxProductImages'] ?? 0) as num).toInt(),
+    lowStockThreshold: ((j['lowStockThreshold'] ?? 0) as num).toDouble(),
     currency: (j['currency'] ?? '') as String,
     trustText: (j['trustText'] ?? '') as String,
     storyText: (j['storyText'] ?? '') as String,

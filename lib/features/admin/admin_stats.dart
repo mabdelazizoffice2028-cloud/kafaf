@@ -3,6 +3,8 @@ import '../../core/texts/app_texts.dart';
 import '../../data/services/platform_service.dart';
 import '../../data/store/app_store.dart';
 import '../../data/store/store_stats.dart';
+import '../../data/store/store_images.dart';
+import '../../data/store/store_inventory_extra.dart';
 import '../../widgets/app_snack.dart';
 import 'admin_ui.dart';
 
@@ -45,6 +47,18 @@ class AdminStats extends StatelessWidget {
                         onPressed: () => store.deleteReview(i)),
                     ])),
             ]),
+        AdminSection(title: t.t('largestImages'), icon: Icons.photo_library,
+          children: [
+            for (final img in store.searchLibrary('', '', sort: 'size').take(5))
+              _row(img.name, '${(img.sizeBytes / 1024).round()} KB'),
+            for (final r in (store.inventory.toList()
+                  ..sort((a, b) => a.remaining.compareTo(b.remaining))).take(5))
+              _row('${t.t('lowestRemaining')}: ${store.productName(r.productId)}',
+                  '${r.remaining.toInt()} ${r.unit}'),
+            for (final r in store.lowStockItems)
+              _row('${t.t('lowStockAlert')}: ${store.productName(r.productId)}',
+                  '${r.remaining.toInt()} ${r.unit}'),
+          ]),
         AdminSection(title: t.t('backupSettings'), icon: Icons.backup,
           children: [
             OutlinedButton.icon(onPressed: () async {

@@ -21,7 +21,7 @@ class StoryScreen extends StatelessWidget {
         const SizedBox(height: 16),
         ClipRRect(borderRadius: BorderRadius.circular(20),
           child: Image.asset('assets/images/products_honey.jpg',
-            height: 220, fit: BoxFit.cover)),
+            height: 220, fit: BoxFit.contain)),
         const SizedBox(height: 16),
         Text(t.t('storyTitle'), style: const TextStyle(
           fontSize: 26, fontWeight: FontWeight.bold,

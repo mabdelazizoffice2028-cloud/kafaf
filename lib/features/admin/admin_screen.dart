@@ -1,20 +1,12 @@
-import 'package:flutter/material.dart';
-import '../../core/texts/app_texts.dart';
-import '../../core/theme/app_colors.dart';
-import '../../core/theme/app_design.dart';
-import '../../data/models/admin_account.dart';
-import '../../data/store/app_store.dart';
-import '../../data/store/store_admin_session.dart';
-import '../../data/store/store_admin_accounts.dart';
-import '../../data/store/store_settings.dart';
-import 'admin_extra.dart';
-import 'force_password.dart';
-import 'admin_header.dart';
-import 'admin_login.dart';
-import 'admin_orders.dart';
-import 'admin_products.dart';
-import 'admin_report.dart';
-import 'admin_settings.dart';
+import 'package:flutter/material.dart'; import '../../core/texts/app_texts.dart';
+import '../../core/theme/app_colors.dart'; import '../../core/theme/app_design.dart';
+import '../../data/models/admin_account.dart'; import '../../data/store/app_store.dart';
+import '../../data/store/store_admin_session.dart'; import '../../data/store/store_admin_accounts.dart';
+import '../../data/store/store_settings.dart'; import 'admin_extra.dart';
+import 'force_password.dart'; import 'admin_header.dart';
+import 'admin_inventory.dart'; import 'admin_image_library.dart'; import 'admin_login.dart';
+import 'admin_orders.dart'; import 'admin_products.dart';
+import 'admin_report.dart'; import 'admin_settings.dart';
 
 /// Professional owner dashboard: summary strip + clear icon tabs.
 class AdminScreen extends StatefulWidget {
@@ -43,6 +35,10 @@ class _State extends State<AdminScreen> {
         t.t('tabOrders'), AdminOrders(s)),
       (AdminPermissions.products, Icons.inventory_2,
         t.t('tabProducts'), AdminProducts(s)),
+      (AdminPermissions.products, Icons.inventory,
+        t.t('tabInventory'), AdminInventory(s)),
+      (AdminPermissions.products, Icons.photo_library,
+        t.t('tabImages'), AdminImageLibrary(s)),
       (AdminPermissions.reports, Icons.bar_chart,
         t.t('tabReports'), AdminReport(s)),
       (AdminPermissions.customers, Icons.people,

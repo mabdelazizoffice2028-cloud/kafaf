@@ -39,6 +39,8 @@ void main() {
     final o = await s.placeOrder('أحمد', '0100', 'القاهرة', '', 'cash');
     expect(o.total, 230);
     expect(s.cart.isEmpty, isTrue);
+    expect(s.byId('p1')!.stock, before); // pending: no deduct yet
+    s.setOrderStatus(o, 'preparing'); // admin confirms
     expect(s.byId('p1')!.stock, before - 1);
     expect(s.orders.length, 1);
   });
