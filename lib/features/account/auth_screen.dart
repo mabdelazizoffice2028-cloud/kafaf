@@ -80,7 +80,7 @@ class _State extends State<AuthScreen> {
     final t = Texts(widget.store.arabic);
     if (!register) {
       final r = widget.store.loginUnified(phone.text, pass.text);
-      if (r == 'owner') {
+      if (r == 'owner' || r == 'admin') {
         Navigator.pushReplacement(context, MaterialPageRoute(
           builder: (_) => AdminScreen(widget.store, unlocked: true)));
         return;

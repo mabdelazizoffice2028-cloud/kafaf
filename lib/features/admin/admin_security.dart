@@ -4,6 +4,8 @@ import '../../data/store/app_store.dart';
 import '../../data/store/store_owner_auth.dart';
 import '../../widgets/app_snack.dart';
 import '../account/change_password.dart';
+import 'admin_accounts.dart';
+import 'admin_sensitive.dart';
 import 'admin_ui.dart';
 
 /// Owner security settings: trust duration + revoke all devices.
@@ -36,11 +38,16 @@ class AdminSecurity extends StatelessWidget {
             label: Text(t.t('changeEmail'))),
         ]),
         const SizedBox(height: 8),
-        OutlinedButton.icon(onPressed: () {
+        OutlinedButton.icon(onPressed: () async {
+          if (!await confirmSensitiveByEmail(context, store)) return;
           store.revokeOwnerTrust();
-          showAppSnack(context, t.t('revokeDone'));
+          if (context.mounted) {
+            showAppSnack(context, t.t('revokeDone'));
+          }
         }, icon: const Icon(Icons.phonelink_erase, size: 18),
           label: Text(t.t('revokeTrust'))),
+        const SizedBox(height: 12),
+        AdminAccounts(store),
       ]);
   }
 }

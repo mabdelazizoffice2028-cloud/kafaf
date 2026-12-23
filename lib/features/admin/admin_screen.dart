@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 import '../../core/texts/app_texts.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_design.dart';
+import '../../data/models/admin_account.dart';
 import '../../data/store/app_store.dart';
-import '../../data/store/store_owner_auth.dart';
+import '../../data/store/store_admin_session.dart';
+import '../../data/store/store_admin_accounts.dart';
 import '../../data/store/store_settings.dart';
 import 'admin_extra.dart';
 import 'force_password.dart';
@@ -22,7 +24,7 @@ class AdminScreen extends StatefulWidget {
   @override State<AdminScreen> createState() => _State();
 }
 class _State extends State<AdminScreen> {
-  late bool unlocked = widget.unlocked && !widget.store.ownerNeedsCode;
+  late bool unlocked = widget.store.adminSessionValid;
   int tab = 0;
   @override
   Widget build(BuildContext context) {
@@ -33,19 +35,29 @@ class _State extends State<AdminScreen> {
         s.pollSupabaseOrders(); s.pullCatalog();
       });
     }
-    if (s.ownerMustChangePassword) {
+    if (s.currentAdmin?.mustChangePassword == true) {
       return ForcePasswordScreen(s, () => setState(() {}));
     }
-    final tabs = <(IconData, String)>[
-      (Icons.receipt_long, t.t('tabOrders')),
-      (Icons.inventory_2, t.t('tabProducts')),
-      (Icons.bar_chart, t.t('tabReports')),
-      (Icons.people, t.t('tabCustomers')),
-      (Icons.local_offer, t.t('tabCoupons')),
-      (Icons.settings, t.t('tabSettings')),
+    final allTabs = <(String, IconData, String, Widget)>[
+      (AdminPermissions.orders, Icons.receipt_long,
+        t.t('tabOrders'), AdminOrders(s)),
+      (AdminPermissions.products, Icons.inventory_2,
+        t.t('tabProducts'), AdminProducts(s)),
+      (AdminPermissions.reports, Icons.bar_chart,
+        t.t('tabReports'), AdminReport(s)),
+      (AdminPermissions.customers, Icons.people,
+        t.t('tabCustomers'), AdminCustomers(s)),
+      (AdminPermissions.coupons, Icons.local_offer,
+        t.t('tabCoupons'), AdminCoupons(s)),
+      (AdminPermissions.settings, Icons.settings,
+        t.t('tabSettings'), AdminSettings(s)),
     ];
-    final pages = [AdminOrders(s), AdminProducts(s), AdminReport(s),
-      AdminCustomers(s), AdminCoupons(s), AdminSettings(s)];
+    final visible = allTabs.where((e) => s.adminCan(e.$1) ||
+        (e.$1 == AdminPermissions.settings &&
+            s.adminCan(AdminPermissions.admins))).toList();
+    final tabs = visible.map((e) => (e.$2, e.$3)).toList();
+    final pages = visible.map((e) => e.$4).toList();
+    if (tab >= pages.length) tab = 0;
     return Scaffold(
       appBar: AppBar(title: Text(t.t('ownerDashboard'),
           style: const TextStyle(fontSize: AppDesign.adminFontTitle)),
@@ -53,7 +65,10 @@ class _State extends State<AdminScreen> {
           IconButton(icon: const Icon(Icons.password, size: 20),
             onPressed: () => changeOwnerPin(context, s)),
           IconButton(icon: const Icon(Icons.logout, size: 20),
-            onPressed: () => setState(() => unlocked = false)),
+            onPressed: () {
+              s.logoutAdmin();
+              Navigator.pop(context);
+            }),
         ]),
       body: ListenableBuilder(listenable: s, builder: (_, __) =>
         Column(children: [

@@ -14,8 +14,9 @@ class ForcePasswordScreen extends StatefulWidget {
   @override State<ForcePasswordScreen> createState() => _State();
 }
 class _State extends State<ForcePasswordScreen> {
-  final next = TextEditingController(), confirm = TextEditingController();
-  @override void dispose() { next.dispose(); confirm.dispose(); super.dispose(); }
+  final cur = TextEditingController(), next = TextEditingController(),
+      confirm = TextEditingController();
+  @override void dispose() { cur.dispose(); next.dispose(); confirm.dispose(); super.dispose(); }
   @override
   Widget build(BuildContext context) {
     final t = Texts(widget.store.arabic);
@@ -26,6 +27,9 @@ class _State extends State<ForcePasswordScreen> {
           const Center(child: KafafLogo(size: 84)),
           const SizedBox(height: 16),
           AdminNote(t.t('mustChangeHint'), icon: Icons.lock_reset),
+          const SizedBox(height: 12),
+          TextField(controller: cur, obscureText: true,
+            decoration: InputDecoration(labelText: t.t('currentPassword'))),
           const SizedBox(height: 12),
           TextField(controller: next, obscureText: true,
             decoration: InputDecoration(labelText: t.t('newPassword'))),
@@ -42,7 +46,7 @@ class _State extends State<ForcePasswordScreen> {
     if (next.text != confirm.text) {
       showAppSnack(context, t.t('errPasswordMatch')); return;
     }
-    final err = widget.store.changeOwnerPassword('12345678', next.text);
+    final err = widget.store.changeOwnerPassword(cur.text, next.text);
     if (err != null) { showAppSnack(context, t.t(err)); return; }
     showAppSnack(context, t.t('passChanged'));
     widget.onDone();

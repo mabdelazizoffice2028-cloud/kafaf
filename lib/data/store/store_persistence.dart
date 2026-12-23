@@ -1,18 +1,14 @@
-import 'dart:convert'; import '../models/customer_account.dart'; import '../models/library_image.dart';
-import '../models/delivery_zone.dart';
-import '../models/shop_settings.dart';
+import 'dart:convert'; import '../models/admin_account.dart'; import '../models/admin_device.dart';
+import '../models/customer_account.dart'; import '../models/library_image.dart';
+import '../models/delivery_zone.dart'; import '../models/shop_settings.dart';
 import '../models/order.dart'; import '../models/product.dart';
-import '../models/review.dart'; import '../models/saved_address.dart';
-import '../models/subscription.dart';
-import '../services/platform_service.dart';
-import 'app_store.dart';
-import 'store_sync.dart';
-
+import '../models/review.dart'; import '../models/saved_address.dart'; import '../models/subscription.dart';
+import '../services/platform_service.dart'; import 'app_store.dart';
+import 'store_admin_session.dart'; import 'store_sync.dart'; 
 /// Persistence only: safe load (never crashes on old/bad data) + save.
 extension StorePersistence on AppStore {
   Future<void> load() async {
-    final raw = await PlatformService.load();
-    if (raw == null || raw.isEmpty) { loaded = true; refresh(); return; }
+    final raw = await PlatformService.load(); if (raw == null || raw.isEmpty) { loaded = true; refresh(); return; }
     try {
       final j = jsonDecode(raw) as Map<String, dynamic>;
       List<T> list<T>(String k, T Function(Map<String, dynamic>) f) =>
@@ -20,8 +16,7 @@ extension StorePersistence on AppStore {
               .map((e) => f(e as Map<String, dynamic>)).toList();
       imageLibrary = list('imageLibrary', LibraryImage.fromJson);
       final savedProducts = list('products', Product.fromJson);
-      if (savedProducts.isNotEmpty) products = savedProducts;
-      cart = ((j['cart'] ?? {}) as Map)
+      if (savedProducts.isNotEmpty) products = savedProducts; cart = ((j['cart'] ?? {}) as Map)
           .map((k, v) => MapEntry(k as String, (v as num).toInt()));
       favorites = ((j['favorites'] ?? []) as List).cast<String>().toSet();
       notifyMe = ((j['notifyMe'] ?? []) as List).cast<String>().toSet();
@@ -38,9 +33,12 @@ extension StorePersistence on AppStore {
       ownerTrustedUntil = DateTime.tryParse('${j['ownerTrustedUntil'] ?? ''}');
       ownerCodeSends = ((j['ownerCodeSends'] ?? []) as List).cast<String>();
       ownerEmail = (j['ownerEmail'] ?? ownerEmail) as String; if (ownerEmail == 'activemostafa@gmail.com') ownerEmail = 'kafaf.official.food@gmail.com'; ownerSalt = (j['ownerSalt'] ?? '') as String; ownerHash = (j['ownerHash'] ?? '') as String; ownerMustChangePassword = (j['ownerMustChangePassword'] ?? true) as bool;
+      adminAccounts = list('adminAccounts', AdminAccount.fromJson);
+      adminDevices = list('adminDevices', AdminDevice.fromJson);
+      adminInstallId = (j['adminInstallId'] ?? '') as String; currentAdminId = j['currentAdminId'] as String?;
+      currentAdminDeviceId = j['currentAdminDeviceId'] as String?; ensureAdminAccounts();
       governorate = (j['governorate'] ?? governorate) as String; loyaltyPoints = (j['loyaltyPoints'] ?? 0) as int;
-      fontScale = ((j['fontScale'] ?? 1) as num).toDouble();
-      if (j['couponsMap'] is Map) {
+      fontScale = ((j['fontScale'] ?? 1) as num).toDouble(); if (j['couponsMap'] is Map) {
         couponsMap = (j['couponsMap'] as Map).map(
             (k, v) => MapEntry(k as String, (v as num).toDouble()));
       }
@@ -48,11 +46,9 @@ extension StorePersistence on AppStore {
         settings = ShopSettings.fromJson(
             j['settings'] as Map<String, dynamic>);
       }
-      final savedZones = list('zones', DeliveryZone.fromJson);
-      if (savedZones.isNotEmpty) zones = savedZones;
+      final savedZones = list('zones', DeliveryZone.fromJson); if (savedZones.isNotEmpty) zones = savedZones;
       selectedZoneId = (j['selectedZoneId'] ?? selectedZoneId) as String;
-      adminAlerts = ((j['adminAlerts'] ?? []) as List).cast<String>();
-      if (j['deliveryFees'] is Map) {
+      adminAlerts = ((j['adminAlerts'] ?? []) as List).cast<String>(); if (j['deliveryFees'] is Map) {
         deliveryFees = (j['deliveryFees'] as Map).map(
             (k, v) => MapEntry(k as String, (v as num).toDouble()));
       }
@@ -84,6 +80,11 @@ extension StorePersistence on AppStore {
         'ownerTrustEpoch': ownerTrustEpoch, 'ownerCodeSends': ownerCodeSends, 'ownerEmail': ownerEmail, 'ownerSalt': ownerSalt, 'ownerHash': ownerHash, 'ownerMustChangePassword': ownerMustChangePassword,
         'ownerLockedUntil': ownerLockedUntil?.toIso8601String(),
         'ownerTrustedUntil': ownerTrustedUntil?.toIso8601String(),
+        'adminAccounts': adminAccounts.map((e) => e.toJson()).toList(),
+        'adminDevices': adminDevices.map((e) => e.toJson()).toList(),
+        'adminInstallId': adminInstallId,
+        'currentAdminId': currentAdminId,
+        'currentAdminDeviceId': currentAdminDeviceId,
         'customers': customers.map((e) => e.toJson()).toList(),
         'currentCustomerPhone': currentCustomerPhone,
         'governorate': governorate, 'loyaltyPoints': loyaltyPoints,

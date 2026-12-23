@@ -41,3 +41,32 @@ create table if not exists public.owner_security (
 -- Enable RLS and add policies per table before going live:
 -- public read: products, product_images, shop_settings, coupons;
 -- insert: orders, customers, reviews; owner-only writes via Auth.
+-- Multi-admin (2026-12-23): mirror of local admin_accounts/devices.
+-- Passwords stay in Supabase Auth only; never store hashes here.
+-- Sensitive actions require an email OTP confirmation first.
+create table if not exists public.admin_accounts (
+  id text primary key, auth_user_id uuid unique,
+  name text not null default '', email text not null unique,
+  role text not null default 'admin'
+    check (role in ('owner','admin')),
+  permissions text[] not null default '{}',
+  is_active bool not null default true,
+  must_change_password bool not null default true,
+  created_at timestamptz default now(),
+  updated_at timestamptz default now());
+create table if not exists public.admin_devices (
+  id text primary key,
+  admin_id text not null references public.admin_accounts(id)
+    on delete cascade,
+  install_id text not null, name text default '',
+  status text not null default 'active'
+    check (status in ('active','revoked','blocked')),
+  trusted_until timestamptz,
+  created_at timestamptz default now(),
+  last_seen_at timestamptz default now(),
+  unique (admin_id, install_id));
+alter table public.admin_accounts enable row level security;
+alter table public.admin_devices enable row level security;
+-- Policies to add at link time: an authenticated admin may read
+-- own row/devices; only role='owner' or 'admins' permission may
+-- write admin_accounts/admin_devices, after email OTP step-up.

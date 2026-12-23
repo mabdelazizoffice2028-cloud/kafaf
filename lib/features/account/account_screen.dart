@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import '../../core/texts/app_texts.dart';
 import '../../data/store/app_store.dart';
+import '../../data/store/store_admin_session.dart';
+import '../admin/admin_screen.dart';
 import '../info/info_screen.dart';
 import 'account_header.dart';
 import 'account_sections.dart';
@@ -19,6 +21,10 @@ class AccountScreen extends StatelessWidget {
       final loggedIn = store.isCustomerLoggedIn;
       return ListView(padding: const EdgeInsets.all(16), children: [
         AccountHeader(store),
+        if (store.adminSessionValid)
+          _tile(Icons.admin_panel_settings, t.t('openDashboard'), () =>
+            Navigator.push(context, MaterialPageRoute(
+              builder: (_) => AdminScreen(store, unlocked: true)))),
         if (loggedIn) LoyaltyCard(store),
         FontSizeRow(store),
         if (loggedIn) ...[

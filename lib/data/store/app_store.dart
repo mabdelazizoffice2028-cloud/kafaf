@@ -1,13 +1,9 @@
-import 'package:flutter/foundation.dart'; import '../../core/texts/app_texts.dart'; import '../models/category.dart'; import '../models/customer_account.dart';
+import 'package:flutter/foundation.dart'; import '../../core/texts/app_texts.dart'; import '../models/category.dart'; import '../models/admin_account.dart';
+import '../models/admin_device.dart'; import '../models/customer_account.dart';
 import '../models/library_image.dart';
-import '../models/delivery_zone.dart'; import '../models/shop_settings.dart';
-import '../models/order.dart';
-import '../models/product.dart';
-import '../models/review.dart';
-import '../models/saved_address.dart';
-import '../models/subscription.dart';
-import '../seed/seed_bundles.dart';
-import '../seed/seed_catalog.dart';
+import '../models/delivery_zone.dart'; import '../models/shop_settings.dart'; import '../models/order.dart';
+import '../models/product.dart'; import '../models/review.dart'; import '../models/saved_address.dart';
+import '../models/subscription.dart'; import '../seed/seed_bundles.dart'; import '../seed/seed_catalog.dart';
 import '../seed/seed_settings.dart';
 import 'store_persistence.dart';
 
@@ -39,6 +35,10 @@ class AppStore extends ChangeNotifier {
   DateTime? ownerLockedUntil, ownerTrustedUntil; List<String> ownerCodeSends = [];
   String ownerEmail = 'kafaf.official.food@gmail.com', ownerSalt = '', ownerHash = '';
   bool ownerMustChangePassword = true;
+  List<AdminAccount> adminAccounts = [];
+  List<AdminDevice> adminDevices = [];
+  String adminInstallId = '';
+  String? currentAdminId, currentAdminDeviceId;
   List<CustomerAccount> customers = []; List<LibraryImage> imageLibrary = [];
   String? currentCustomerPhone; double couponPercent = 0, bundleDiscount = 0, fontScale = 1;
   int loyaltyPoints = 0;
