@@ -6,6 +6,7 @@ import '../../data/services/platform_service.dart';
 import '../../data/services/whatsapp_service.dart';
 import '../../data/store/app_store.dart';
 import '../info/info_screen.dart';
+import 'benefits_screen.dart';
 /// About-Kafaf sections: natural/grinding/shipping/COD/outside
 /// Egypt/contact + FAQ/returns links. Texts from owner settings.
 class AboutSections extends StatelessWidget {
@@ -41,6 +42,15 @@ class AboutSections extends StatelessWidget {
                   icon: const Icon(Icons.chat),
                   label: Text(t.t('contactAdminWa'))),
               ]))),
+        Card(child: ListTile(
+          leading: const Icon(Icons.spa, color: AppColors.olive),
+          title: Text(t.t('productBenefits'),
+            style: const TextStyle(fontSize: 17,
+              fontWeight: FontWeight.bold)),
+          subtitle: Text(t.t('benefitsIntro')),
+          trailing: const Icon(Icons.chevron_right),
+          onTap: () => Navigator.push(context, MaterialPageRoute(
+            builder: (_) => BenefitsScreen(store))))),
         const SizedBox(height: 12),
         Text(t.t('contactUs'), style: const TextStyle(
           fontSize: 20, fontWeight: FontWeight.bold,

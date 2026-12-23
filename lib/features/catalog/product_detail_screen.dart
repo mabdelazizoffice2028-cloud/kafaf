@@ -5,10 +5,12 @@ import '../../core/texts/message_templates.dart';
 import '../../data/services/whatsapp_service.dart';
 import '../../data/store/store_features.dart';
 import '../../data/store/app_store.dart';
-import '../../widgets/product_image.dart';
+import 'product_gallery.dart';
 import '../../widgets/rating_stars.dart';
 import 'product_actions.dart';
 import 'review_section.dart';
+import '../account/benefits_screen.dart';
+import 'related_products.dart';
 import '../../data/store/store_cart.dart';
 class ProductDetailScreen extends StatelessWidget {
   final AppStore store;
@@ -33,8 +35,7 @@ class ProductDetailScreen extends StatelessWidget {
       ]),
       body: ListenableBuilder(listenable: store, builder: (_, __) => ListView(
         padding: const EdgeInsets.all(16), children: [
-          ClipRRect(borderRadius: BorderRadius.circular(20),
-            child: ProductImage(p.image, height: 260)),
+          ProductGallery(store, p),
           const SizedBox(height: 14),
           Text(p.name(store.arabic), style: const TextStyle(
             fontSize: 26, fontWeight: FontWeight.bold,
@@ -72,8 +73,14 @@ class ProductDetailScreen extends StatelessWidget {
           const SizedBox(height: 12),
           const SizedBox(height: 16),
           ProductActions(store, p),
+          TextButton.icon(
+            onPressed: () => Navigator.push(context, MaterialPageRoute(
+              builder: (_) => BenefitsScreen(store))),
+            icon: const Icon(Icons.eco),
+            label: Text(t.t('seeBenefits'))),
           const SizedBox(height: 16),
           ReviewSection(store, p.id),
+          RelatedProducts(store, p),
           const SizedBox(height: 30),
         ])));
   }

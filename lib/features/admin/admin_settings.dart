@@ -3,7 +3,10 @@ import '../../core/texts/app_texts.dart';
 import '../../data/store/app_store.dart';
 import '../../data/store/store_settings.dart';
 import '../../widgets/app_snack.dart';
+import '../../core/theme/app_design.dart';
 import 'admin_field.dart';
+import 'admin_security.dart';
+import 'admin_ui.dart';
 import 'admin_texts.dart';
 import 'admin_zones.dart';
 /// Strong flexible owner settings (like PM System): identity, contact,
@@ -33,7 +36,9 @@ class _State extends State<AdminSettings> {
   @override
   Widget build(BuildContext context) {
     final t = Texts(widget.store.arabic);
-    return ListView(padding: const EdgeInsets.all(16), children: [
+    return ListView(padding: const EdgeInsets.all(AppDesign.adminPad), children: [
+      AdminNote(t.t('waOrderNote'), icon: Icons.chat),
+      const SizedBox(height: 10),
       adminTitle(t.t('shopIdentity')),
       adminField(name, t.t('shopName')),
       adminField(slogan, t.t('slogan')),
@@ -43,28 +48,24 @@ class _State extends State<AdminSettings> {
       adminField(fb, t.t('facebook')),
       adminField(currency, t.t('currency')),
       adminTitle(t.t('paymentsLoyalty')),
-      SwitchListTile(value: s.codEnabled, title: Text(t.t('codOn')),
-        onChanged: (v) => setState(() => s.codEnabled = v)),
-      SwitchListTile(value: s.transferEnabled,
-        title: Text(t.t('transferOn')),
-        onChanged: (v) => setState(() => s.transferEnabled = v)),
       adminField(freeOver, t.t('freeOver'), number: true),
       adminField(earn, t.t('earnPer'), number: true),
       adminField(redeemPts, t.t('redeemPoints'), number: true),
       adminField(redeemVal, t.t('redeemValue'), number: true),
       adminTitle(t.t('notifyTitle')),
-      SwitchListTile(value: s.notifyInApp, title: Text(t.t('notifyInApp')),
-        onChanged: (v) => setState(() => s.notifyInApp = v)),
-      SwitchListTile(value: s.notifyWhatsapp,
-        title: Text(t.t('notifyWhatsapp')),
-        onChanged: (v) => setState(() => s.notifyWhatsapp = v)),
-      SwitchListTile(value: s.supabaseNotify,
-        title: Text(t.t('supabaseNotify')),
-        onChanged: (v) => setState(() => s.supabaseNotify = v)),
+      adminSwitch(t.t('notifyInApp'), s.notifyInApp,
+        (v) => setState(() => s.notifyInApp = v)),
+      adminSwitch(t.t('notifyWhatsapp'), s.notifyWhatsapp,
+        (v) => setState(() => s.notifyWhatsapp = v)),
+      adminSwitch(t.t('supabaseNotify'), s.supabaseNotify,
+        (v) => setState(() => s.supabaseNotify = v)),
+      AdminNote(t.t('catalogSync'), icon: Icons.sync),
+      const SizedBox(height: 10),
       OutlinedButton(onPressed: _poll, child: Text(t.t('pollOrders'))),
       const SizedBox(height: 12),
       ElevatedButton(onPressed: _save, child: Text(t.t('save'))),
-      const Divider(height: 32),
+      const SizedBox(height: 10),
+      AdminSecurity(widget.store),
       AdminZones(widget.store),
       const Divider(height: 32),
       AdminTexts(widget.store),

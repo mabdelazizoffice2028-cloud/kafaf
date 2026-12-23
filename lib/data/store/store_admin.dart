@@ -37,6 +37,26 @@ extension StoreAdmin on AppStore {
           .fold(0.0, (a, o) => a + o.total);
     });
   }
+  List<dynamic> get _monthOrders { final n = DateTime.now();
+    return orders.where((o) => o.createdAt.month == n.month &&
+      o.createdAt.year == n.year && o.status != 'rejected').toList(); }
+  double get monthSales => _monthOrders.fold(0.0, (a, o) => a + o.total);
+  int get monthOrderCount => _monthOrders.length;
+  double get monthIncome => _monthOrders
+      .where((o) => o.status == 'delivered')
+      .fold(0.0, (a, o) => a + o.total);
+  int get monthDelivered =>
+      _monthOrders.where((o) => o.status == 'delivered').length;
+  double get monthAvgOrder =>
+      monthOrderCount == 0 ? 0 : monthSales / monthOrderCount;
+  double get todaySales { final n = DateTime.now();
+    return orders.where((o) => o.status != 'rejected' &&
+      o.createdAt.day == n.day && o.createdAt.month == n.month &&
+      o.createdAt.year == n.year).fold(0.0, (a, o) => a + o.total); }
+  int get todayOrderCount { final n = DateTime.now();
+    return orders.where((o) => o.status != 'rejected' &&
+      o.createdAt.day == n.day && o.createdAt.month == n.month &&
+      o.createdAt.year == n.year).length; }
   String exportOrdersCsv() {
     final b = StringBuffer(
         'id,date,name,phone,governorate,address,total,status,payment\n');

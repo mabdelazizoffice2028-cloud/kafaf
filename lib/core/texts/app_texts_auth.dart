@@ -5,7 +5,7 @@ const textsAuthAr = <String, String>{
   'password': 'كلمة السر', 'confirmPassword': 'تأكيد كلمة السر',
   'welcome': 'أهلًا بيك', 'guest': 'زائر',
   'guestHint': 'تقدر تطلب كزائر من غير حساب، أو تعمل حساب عشان طلباتك ونقاطك وعناوينك تفضل محفوظة.',
-  'loginHint': 'ادخل برقم موبايلك وكلمة السر',
+  'loginHint': 'ادخل برقم موبايلك أو إيميلك وكلمة السر', 'phoneOrEmail': 'رقم الموبايل أو الإيميل', 'changePassword': 'تغيير كلمة السر', 'currentPassword': 'كلمة السر الحالية', 'newPassword': 'كلمة السر الجديدة', 'changePassHint': 'اكتب كلمة السر الحالية وبعدين الجديدة 6 حروف أو أرقام على الأقل، واحفظها في مكان أمين', 'passChanged': 'اتغيرت كلمة السر', 'mustChangePass': 'غيّر كلمة السر المؤقتة دلوقتي', 'mustChangeHint': 'دي أول مرة دخول، لازم تعمل كلمة سر جديدة قوية قبل أي استخدام: 8 حروف أو أرقام على الأقل وفيها حرف ورقم', 'errStrongPassword': 'كلمة السر ضعيفة: 8 على الأقل وفيها حرف ورقم ومش المؤقتة', 'confirmNewPassword': 'تأكيد كلمة السر الجديدة', 'changeEmail': 'تغيير إيميل الدخول', 'newEmail': 'الإيميل الجديد', 'confirmChange': 'تأكيد التغيير', 'emailChanged': 'اتغير إيميل الدخول',
   'registerHint': 'اعمل حسابك بالاسم والموبايل والعنوان وكلمة سر، والإيميل اختياري',
   'noAccount': 'معندكش حساب؟ اعمل حساب جديد',
   'haveAccount': 'عندك حساب؟ سجّل دخول',
@@ -22,7 +22,7 @@ const textsAuthAr = <String, String>{
   'ownerLogin': 'دخول صاحب المتجر',
   'ownerHint': 'دي لصاحب المتجر بس، برقم سري منفصل عن حساب الزبون',
   'ownerDashboard': 'لوحة تحكم صاحب المتجر',
-  'myProfile': 'بياناتي', 'checkoutGuest': 'الطلب كزائر متاح دايمًا',
+  'myProfile': 'بياناتي', 'checkoutGuest': 'الطلب كزائر متاح دايمًا', 'ownerCode': 'كود تأكيد الإيميل', 'sendOwnerCode': 'ابعت الكود على إيميل كفاف', 'ownerCodeSent': 'اتبعت كود التأكيد على إيميل كفاف', 'ownerCodeHint': 'الكود يوصل إيميل كفاف الرسمي بس، وعدد الرسائل محدود فمش مع كل عملية', 'ownerTrusted': 'الجهاز ده موثوق، الرقم السري يكفي لحد انتهاء الثقة', 'ownerLock': 'اتقفل الدخول مؤقتًا بعد محاولات غلط، حاول بعدين', 'ownerCodeWait': 'استنى شوية قبل طلب كود تاني عشان حد رسائل الإيميل المجاني', 'ownerNotLinked': 'كود الإيميل يشتغل بعد ربط Supabase، دلوقتي الرقم السري بس', 'trustDays': 'مدة ثقة الجهاز (يوم)', 'revokeTrust': 'إلغاء ثقة كل الأجهزة', 'revokeDone': 'اتلغت ثقة الأجهزة، الدخول الجاي يحتاج كود إيميل', 'securityTitle': 'أمان دخول صاحب المتجر',
 };
 const textsAuthEn = <String, String>{
   'customerAccount': 'Customer account', 'login': 'Log in',
@@ -30,7 +30,7 @@ const textsAuthEn = <String, String>{
   'password': 'Password', 'confirmPassword': 'Confirm password',
   'welcome': 'Welcome', 'guest': 'Guest',
   'guestHint': 'Order as guest without an account, or create one to keep orders, points and addresses.',
-  'loginHint': 'Log in with your mobile and password',
+  'loginHint': 'Log in with your mobile or email and password', 'phoneOrEmail': 'Mobile or email', 'changePassword': 'Change password', 'currentPassword': 'Current password', 'newPassword': 'New password', 'changePassHint': 'Enter current password, then a new one of at least 6 characters, and keep it safe', 'passChanged': 'Password changed', 'mustChangePass': 'Change the temporary password now', 'mustChangeHint': 'First login: set a strong new password before any use: at least 8 characters with a letter and a number', 'errStrongPassword': 'Weak password: at least 8 with a letter and number, not the temporary one', 'confirmNewPassword': 'Confirm new password', 'changeEmail': 'Change login email', 'newEmail': 'New email', 'confirmChange': 'Confirm change', 'emailChanged': 'Login email changed',
   'registerHint': 'Create your account with name, mobile and password',
   'noAccount': 'No account? Create one',
   'haveAccount': 'Have an account? Log in',
@@ -47,5 +47,5 @@ const textsAuthEn = <String, String>{
   'ownerLogin': 'Store owner login',
   'ownerHint': 'Owner only, separate PIN from customer accounts',
   'ownerDashboard': 'Store owner dashboard',
-  'myProfile': 'My profile', 'checkoutGuest': 'Guest checkout always available',
+  'myProfile': 'My profile', 'checkoutGuest': 'Guest checkout always available', 'ownerCode': 'Email confirmation code', 'sendOwnerCode': 'Send code to Kafaf email', 'ownerCodeSent': 'Code sent to Kafaf email', 'ownerCodeHint': 'Code goes only to the official Kafaf email; messages are limited, not per action', 'ownerTrusted': 'Trusted device, PIN is enough until trust expires', 'ownerLock': 'Login locked after wrong attempts, try later', 'ownerCodeWait': 'Wait before requesting another code (free email limit)', 'ownerNotLinked': 'Email code activates after Supabase linking; PIN only for now', 'trustDays': 'Device trust days', 'revokeTrust': 'Revoke trust on all devices', 'revokeDone': 'Trust revoked; next login needs email code', 'securityTitle': 'Owner login security',
 };

@@ -30,5 +30,11 @@ for root, _, files in os.walk(ROOT):
         if rel.startswith(('data/store/', 'data/services/')) and \
                 'package:flutter/material' in src:
             problems.append(f'{rel}: logic imports material UI')
+        if rel.startswith('data/') and ('features/' in src or
+                'widgets/' in src):
+            problems.append(f'{rel}: data must not import UI')
+        if rel.startswith(('features/', 'widgets/')) and \
+                'data/services/image_file_service' in src:
+            problems.append(f'{rel}: UI must not do file logic')
 print('structure problems:', problems)
 sys.exit(1 if problems else 0)

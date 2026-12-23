@@ -3,6 +3,7 @@ import '../core/texts/app_texts.dart';
 import '../core/theme/app_colors.dart';
 import '../data/models/product.dart';
 import '../data/store/app_store.dart';
+import '../data/store/store_images.dart';
 import 'product_image.dart';
 import 'rating_stars.dart';
 import '../data/store/store_cart.dart';
@@ -20,7 +21,19 @@ class ProductCard extends StatelessWidget {
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         ClipRRect(borderRadius: const BorderRadius.vertical(
             top: Radius.circular(18)),
-          child: ProductImage(p.image, height: 120)),
+          child: Stack(children: [
+            ProductImage(store.imageFor(p), height: 120),
+            if (p.oldPrice > p.price && p.oldPrice > 0)
+              PositionedDirectional(top: 8, start: 8, child: Container(
+                padding: const EdgeInsets.symmetric(
+                    horizontal: 8, vertical: 3),
+                decoration: BoxDecoration(color: AppColors.danger,
+                  borderRadius: BorderRadius.circular(20)),
+                child: Text(
+                  '-${((1 - p.price / p.oldPrice) * 100).round()}%',
+                  style: const TextStyle(color: AppColors.white,
+                    fontWeight: FontWeight.bold, fontSize: 13)))),
+          ])),
         Padding(padding: const EdgeInsets.all(10),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -28,8 +41,13 @@ class ProductCard extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(fontSize: 16,
                   fontWeight: FontWeight.bold, color: AppColors.brown)),
-              Text(p.weight, style: const TextStyle(
-                color: AppColors.muted, fontSize: 13)),
+              Text(p.stock > 0 && p.stock <= 5
+                  ? '${p.weight} • ${t.t('onlyLeft')} (${p.stock})'
+                  : p.weight,
+                maxLines: 1, overflow: TextOverflow.ellipsis,
+                style: TextStyle(fontSize: 13,
+                  color: p.stock > 0 && p.stock <= 5
+                      ? AppColors.danger : AppColors.muted)),
               RatingStars(p.rating),
               const SizedBox(height: 6),
               Wrap(spacing: 6, crossAxisAlignment: WrapCrossAlignment.center, children: [

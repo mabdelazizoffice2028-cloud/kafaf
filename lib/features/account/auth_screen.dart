@@ -1,11 +1,10 @@
-import 'package:flutter/material.dart';
-import '../../core/texts/app_texts.dart';
-import '../../data/store/app_store.dart';
-import '../../data/store/store_auth.dart';
+import 'package:flutter/material.dart'; import '../../core/texts/app_texts.dart'; import '../../data/store/app_store.dart'; import '../../data/store/store_auth.dart';
+import '../../data/store/store_owner_auth.dart';
+import '../admin/admin_screen.dart';
 import '../../widgets/app_snack.dart';
 import '../../widgets/kafaf_logo.dart';
 
-/// Customer login/register only. Owner entry lives elsewhere.
+/// One normal login for everyone; approved owner email opens dashboard.
 class AuthScreen extends StatefulWidget {
   final AppStore store;
   final bool startRegister;
@@ -19,9 +18,8 @@ class _State extends State<AuthScreen> {
   late bool register = widget.startRegister;
   bool showPass = false;
   @override void dispose() {
-    for (final c in [name, phone, pass, confirm, address, email]) { c.dispose(); }
-    super.dispose();
-  }
+    for (final c in [name, phone, pass, confirm, address, email]) c.dispose();
+    super.dispose(); }
   @override
   Widget build(BuildContext context) {
     final t = Texts(widget.store.arabic);
@@ -33,19 +31,20 @@ class _State extends State<AuthScreen> {
             constraints: const BoxConstraints(maxWidth: 480),
             child: Column(mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              const Center(child: KafafLogo(size: 110)),
+              const Center(child: KafafLogo(size: 88)),
               const SizedBox(height: 8),
               Text(register ? t.t('register') : t.t('login'),
                 textAlign: TextAlign.center,
-                style: const TextStyle(fontSize: 24,
+                style: const TextStyle(fontSize: 20,
                   fontWeight: FontWeight.bold)),
               Text(register ? t.t('registerHint') : t.t('loginHint'),
                 textAlign: TextAlign.center),
               const SizedBox(height: 20),
               if (register) _field(name, t.t('yourName'),
                 Icons.person, TextInputType.name),
-              _field(phone, t.t('phone'), Icons.phone,
-                TextInputType.phone),
+              _field(phone, register ? t.t('phone') : t.t('phoneOrEmail'),
+                Icons.person, register
+                    ? TextInputType.phone : TextInputType.emailAddress),
               if (register) _field(address, t.t('address'),
                 Icons.location_on, TextInputType.streetAddress),
               if (register) _field(email, t.t('emailOptional'),
@@ -79,6 +78,15 @@ class _State extends State<AuthScreen> {
             : null)));
   void _submit() {
     final t = Texts(widget.store.arabic);
+    if (!register) {
+      final r = widget.store.loginUnified(phone.text, pass.text);
+      if (r == 'owner') {
+        Navigator.pushReplacement(context, MaterialPageRoute(
+          builder: (_) => AdminScreen(widget.store, unlocked: true)));
+        return;
+      }
+      if (r != 'customer') { showAppSnack(context, t.t(r)); return; }
+    }
     final err = register
         ? widget.store.registerCustomer(
             name.text, phone.text, pass.text, confirm.text,

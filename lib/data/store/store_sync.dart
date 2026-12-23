@@ -31,7 +31,9 @@ extension StoreSync on AppStore {
     'id': p.id, 'name_ar': p.nameAr, 'name_en': p.nameEn,
     'price': p.price, 'old_price': p.oldPrice, 'stock': p.stock,
     'weight': p.weight, 'category_id': p.categoryId,
-    'is_active': p.active, 'is_featured': p.featured});
+    'is_active': p.active, 'is_featured': p.featured,
+    'desc_ar': p.descAr, 'batch': p.batch, 'harvest': p.harvest,
+    'image_id': p.imageId});
   void enqueueCoupon(String code, double percent) =>
       enqueueSync('coupon', {'code': code, 'id': code,
         'discount_percent': percent, 'is_active': percent > 0});

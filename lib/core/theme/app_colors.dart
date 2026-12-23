@@ -19,4 +19,6 @@ class AppColors {
   static const grey = Color(0xFF757575);
   static const amber = Color(0xFFFFC107);
   static const red = Color(0xFFC62828);
+  static const oliveSoft = Color(0xFFEEF1E2);
+  static const line = Color(0xFFE7DCC4);
 }

@@ -52,6 +52,20 @@ extension StoreAuth on AppStore {
     refresh(); persist();
     return null;
   }
+  String? changeCustomerPassword(String current, String next) {
+    final c = currentCustomer;
+    if (c == null) return 'errBadLogin';
+    if (!PasswordHasher.verify(current, c.salt, c.passwordHash)) {
+      return 'errBadLogin';
+    }
+    if (next.length < 6) return 'errPasswordShort';
+    final salt = PasswordHasher.newSalt();
+    final i = customers.indexWhere((e) => e.phone == c.phone);
+    customers[i] = CustomerAccount(name: c.name, phone: c.phone,
+      salt: salt, passwordHash: PasswordHasher.hash(next, salt),
+      createdAt: c.createdAt, address: c.address, email: c.email);
+    refresh(); persist(); return null;
+  }
   void logoutCustomer() {
     currentCustomerPhone = null;
     refresh(); persist();

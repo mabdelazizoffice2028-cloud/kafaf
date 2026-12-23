@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
 import '../../core/texts/app_texts.dart';
-import '../../core/theme/app_colors.dart';
 import '../../data/store/app_store.dart';
-import '../admin/admin_screen.dart';
 import '../info/info_screen.dart';
 import 'account_header.dart';
 import 'account_sections.dart';
+import 'change_password.dart';
 import 'addresses_screen.dart';
 import 'orders_screen.dart';
 import 'story_screen.dart';
+import 'benefits_screen.dart';
 class AccountScreen extends StatelessWidget {
   final AppStore store;
   const AccountScreen(this.store, {super.key});
@@ -29,6 +29,8 @@ class AccountScreen extends StatelessWidget {
           _tile(Icons.location_on, t.t('savedAddresses'), () =>
             Navigator.push(context, MaterialPageRoute(
               builder: (_) => AddressesScreen(store)))),
+          _tile(Icons.lock_outline, t.t('changePassword'), () =>
+            showChangePassword(context, store)),
           _tile(Icons.calendar_month, t.t('subscriptions'), () =>
             Navigator.push(context, MaterialPageRoute(
               builder: (_) => SubscriptionsScreen(store)))),
@@ -37,6 +39,8 @@ class AccountScreen extends StatelessWidget {
           _showNotifications(context, t)),
         _tile(Icons.eco, t.t('aboutKafaf'), () => Navigator.push(context,
           MaterialPageRoute(builder: (_) => StoryScreen(store)))),
+        _tile(Icons.spa, t.t('productBenefits'), () => Navigator.push(context,
+          MaterialPageRoute(builder: (_) => BenefitsScreen(store)))),
         _tile(Icons.help_outline, t.t('faq'), () =>
           Navigator.push(context, MaterialPageRoute(
             builder: (_) => InfoScreen(t, 'faq', 'faqBody', bodyOverride: store.settings.faqText)))),
@@ -50,20 +54,6 @@ class AccountScreen extends StatelessWidget {
             InfoScreen(t, 'returns', 'returnsBody',
               bodyOverride: store.settings.returnsText)))),
         _tile(Icons.language, t.t('language'), store.toggleArabic),
-        const SizedBox(height: 24),
-        const Divider(),
-        Card(color: AppColors.wood, child: ListTile(
-          leading: const Icon(Icons.storefront,
-            color: AppColors.goldLight),
-          title: Text(t.t('ownerLogin'),
-            style: const TextStyle(color: AppColors.goldLight,
-              fontSize: 17, fontWeight: FontWeight.bold)),
-          subtitle: Text(t.t('ownerHint'),
-            style: const TextStyle(color: AppColors.beige)),
-          trailing: const Icon(Icons.lock,
-            color: AppColors.goldLight),
-          onTap: () => Navigator.push(context, MaterialPageRoute(
-            builder: (_) => AdminScreen(store))))),
       ]);
     });
   Widget _tile(IconData icon, String title, VoidCallback onTap) =>

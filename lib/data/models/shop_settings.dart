@@ -3,7 +3,7 @@
 class ShopSettings {
   String shopName, slogan, whatsapp, whatsappDisplay, email, facebook;
   String currency, trustText, storyText, faqText, shippingText;
-  String returnsText, outsideEgyptText;
+  String returnsText, outsideEgyptText, benefitsText;
   double freeShippingOver, loyaltyRedeemValue;
   int loyaltyEarnPer, loyaltyRedeemPoints;
   bool codEnabled, transferEnabled, notifyInApp, notifyWhatsapp;
@@ -12,7 +12,8 @@ class ShopSettings {
     this.whatsapp = '', this.whatsappDisplay = '', this.email = '',
     this.facebook = '', this.currency = '', this.trustText = '',
     this.storyText = '', this.faqText = '', this.shippingText = '',
-    this.returnsText = '', this.outsideEgyptText = '', this.freeShippingOver = 200,
+    this.returnsText = '', this.outsideEgyptText = '',
+    this.benefitsText = '', this.freeShippingOver = 200,
     this.loyaltyEarnPer = 10, this.loyaltyRedeemPoints = 100,
     this.loyaltyRedeemValue = 10, this.codEnabled = true,
     this.transferEnabled = true, this.notifyInApp = true,
@@ -23,7 +24,7 @@ class ShopSettings {
     'facebook': facebook, 'currency': currency, 'trustText': trustText,
     'storyText': storyText, 'faqText': faqText,
     'shippingText': shippingText, 'returnsText': returnsText,
-    'outsideEgyptText': outsideEgyptText,
+    'outsideEgyptText': outsideEgyptText, 'benefitsText': benefitsText,
     'freeShippingOver': freeShippingOver,
     'loyaltyEarnPer': loyaltyEarnPer,
     'loyaltyRedeemPoints': loyaltyRedeemPoints,
@@ -45,6 +46,7 @@ class ShopSettings {
     shippingText: (j['shippingText'] ?? '') as String,
     returnsText: (j['returnsText'] ?? '') as String,
     outsideEgyptText: (j['outsideEgyptText'] ?? '') as String,
+    benefitsText: (j['benefitsText'] ?? '') as String,
     freeShippingOver: ((j['freeShippingOver'] ?? 200) as num).toDouble(),
     loyaltyEarnPer: (j['loyaltyEarnPer'] ?? 10) as int,
     loyaltyRedeemPoints: (j['loyaltyRedeemPoints'] ?? 100) as int,

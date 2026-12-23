@@ -18,8 +18,16 @@ extension StoreCart on AppStore {
     refresh(); persist();
   }
   void setQty(String id, int qty) {
-    if (qty <= 0) { cart.remove(id); } else { cart[id] = qty; }
-    if (cart.isEmpty) { bundleDiscount = 0; couponPercent = 0; }
+    final p = byId(id);
+    if (qty <= 0 || p == null || p.stock <= 0) { cart.remove(id); }
+    else { cart[id] = qty.clamp(1, p.stock); }
+    // Manual cart edits invalidate a bundle price promise.
+    bundleDiscount = 0;
+    if (cart.isEmpty) { couponPercent = 0; }
+    refresh(); persist();
+  }
+  void clearCart() {
+    cart = {}; bundleDiscount = 0; couponPercent = 0;
     refresh(); persist();
   }
   void toggleFav(String id) {

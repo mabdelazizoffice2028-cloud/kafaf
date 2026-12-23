@@ -15,6 +15,14 @@ class PlatformService {
       return true;
     } catch (_) { return false; }
   }
+  /// Attach a product photo from gallery/camera. Native side compresses
+  /// (max 1024px, JPEG) into app-private storage and returns its path,
+  /// or null when the owner cancels. Never throws.
+  static Future<String?> pickProductImage({bool camera = false}) async {
+    try {
+      return await _ch.invokeMethod<String>('pickImage', camera);
+    } catch (_) { return null; }
+  }
   static Future<void> copy(String text) async {
     try {
       await Clipboard.setData(ClipboardData(text: text));

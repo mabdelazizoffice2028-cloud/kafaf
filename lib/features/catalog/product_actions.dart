@@ -8,18 +8,36 @@ import '../../data/store/app_store.dart';
 import '../../data/store/store_features.dart';
 import '../../widgets/app_snack.dart';
 import '../../data/store/store_cart.dart';
-class ProductActions extends StatelessWidget {
+class ProductActions extends StatefulWidget {
   final AppStore store;
   final Product p;
   const ProductActions(this.store, this.p, {super.key});
+  @override State<ProductActions> createState() => _State();
+}
+class _State extends State<ProductActions> {
+  int qty = 1;
   @override
   Widget build(BuildContext context) {
+    final store = widget.store, p = widget.p;
     final t = Texts(store.arabic);
     return Column(children: [
+      if (p.stock > 0) Row(mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Text('${t.t('quantity')}:',
+            style: const TextStyle(fontSize: 17)),
+          IconButton(icon: const Icon(Icons.remove_circle_outline),
+            onPressed: qty > 1 ? () => setState(() => qty--) : null),
+          Text('$qty', style: const TextStyle(
+            fontSize: 19, fontWeight: FontWeight.bold)),
+          IconButton(icon: const Icon(Icons.add_circle,
+              color: AppColors.gold),
+            onPressed: qty < p.stock
+                ? () => setState(() => qty++) : null),
+        ]),
       SizedBox(width: double.infinity, height: 56,
         child: ElevatedButton.icon(
         onPressed: p.stock <= 0 ? null : () {
-          store.addToCart(p.id);
+          store.addToCart(p.id, qty);
           showAppSnack(context, t.t('added'));
         },
         icon: const Icon(Icons.shopping_cart),

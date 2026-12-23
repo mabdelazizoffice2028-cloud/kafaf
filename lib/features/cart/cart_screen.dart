@@ -2,9 +2,11 @@ import 'package:flutter/material.dart';
 import '../../core/texts/app_texts.dart';
 import '../../core/theme/app_colors.dart';
 import '../../data/store/app_store.dart';
+import '../../data/store/store_images.dart';
 import '../../widgets/empty_state.dart';
 import '../../widgets/product_image.dart';
 import 'checkout_screen.dart';
+import '../catalog/catalog_screen.dart';
 import '../../data/store/store_cart.dart';
 class CartScreen extends StatefulWidget {
   final AppStore store;
@@ -16,7 +18,9 @@ class _State extends State<CartScreen> {
   @override
   Widget build(BuildContext context) {
     final store = widget.store, t = Texts(store.arabic);
-    if (store.cart.isEmpty) return EmptyState(t.t('emptyCart'));
+    if (store.cart.isEmpty) return EmptyState(t.t('emptyCart'),
+      actionLabel: t.t('browseProducts'), onAction: () => Navigator.push(
+        context, MaterialPageRoute(builder: (_) => CatalogScreen(store))));
     return ListView(padding: const EdgeInsets.all(16), children: [
       for (final e in store.cart.entries)
         if (store.byId(e.key) != null) _row(store, e.key, e.value),
@@ -58,6 +62,8 @@ class _State extends State<CartScreen> {
       ElevatedButton(onPressed: () => Navigator.push(context,
         MaterialPageRoute(builder: (_) => CheckoutScreen(store))),
         child: Text(t.t('checkout'))),
+      TextButton.icon(onPressed: () => store.clearCart(),
+        icon: const Icon(Icons.delete_outline), label: Text(t.t('clearCart'))),
       const SizedBox(height: 70),
     ]);
   }
@@ -66,10 +72,11 @@ class _State extends State<CartScreen> {
     return Card(child: ListTile(
       leading: SizedBox(width: 56,
         child: ClipRRect(borderRadius: BorderRadius.circular(10),
-          child: ProductImage(p.image, height: 56))),
+          child: ProductImage(store.imageFor(p), height: 56))),
       title: Text(p.name(store.arabic),
         style: const TextStyle(fontWeight: FontWeight.bold)),
-      subtitle: Text('${p.price.toInt()} ${widget.store.currency}'),
+      subtitle: Text('${p.price.toInt()} × $qty = '
+        '${(p.price * qty).toInt()} ${widget.store.currency}'),
       trailing: Row(mainAxisSize: MainAxisSize.min, children: [
         IconButton(icon: const Icon(Icons.remove_circle_outline),
           onPressed: () => store.setQty(id, qty - 1)),
@@ -80,8 +87,7 @@ class _State extends State<CartScreen> {
           onPressed: () => store.setQty(id, 0)),
       ])));
   }
-  Widget _line(String label, double value,
-      {bool bold = false, bool free = false, Texts? t}) => Padding(
+  Widget _line(String label, double value, {bool bold = false, bool free = false, Texts? t}) => Padding(
     padding: const EdgeInsets.symmetric(vertical: 4),
     child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
       Text(label, style: TextStyle(fontSize: 17,

@@ -3,7 +3,7 @@ import '../../core/texts/app_texts.dart';
 import '../../core/theme/app_colors.dart';
 import '../../data/store/app_store.dart';
 import '../../data/store/store_features.dart';
-/// Checkout totals + payment options (UI only).
+/// Checkout totals only. No in-app payment: WhatsApp + COD.
 class CheckoutTotals extends StatelessWidget {
   final AppStore store;
   const CheckoutTotals(this.store, {super.key});
@@ -12,6 +12,22 @@ class CheckoutTotals extends StatelessWidget {
     final t = Texts(store.arabic);
     final redeem = store.settings.loyaltyRedeemPoints;
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Text(t.t('orderSummary'), style: const TextStyle(
+        fontSize: 18, fontWeight: FontWeight.bold)),
+      for (final e in store.cart.entries)
+        if (store.byId(e.key) != null)
+          Padding(padding: const EdgeInsets.symmetric(vertical: 2),
+            child: Row(children: [
+              Expanded(child: Text(
+                '${store.byId(e.key)!.name(store.arabic)} '
+                '(${store.byId(e.key)!.weight}) × ${e.value}')),
+              Text('${(store.byId(e.key)!.price * e.value).toInt()} '
+                '${store.currency}'),
+            ])),
+      if (store.discount > 0)
+        Text('${t.t('discount')}: -${store.discount.toInt()} '
+          '${store.currency}'),
+      const Divider(),
       if (redeem > 0 && store.loyaltyPoints >= redeem)
         SwitchListTile(value: store.usePoints,
           onChanged: store.setUsePoints,
@@ -33,23 +49,6 @@ class CheckoutTotals extends StatelessWidget {
         Expanded(child: Text(t.t('guaranteeText'),
           style: const TextStyle(fontSize: 13,
             color: AppColors.muted)))]),
-    ]);
-  }
-}
-class PaymentOptions extends StatelessWidget {
-  final AppStore store;
-  final String payment;
-  final void Function(String) onChange;
-  const PaymentOptions(this.store, this.payment, this.onChange,
-      {super.key});
-  @override
-  Widget build(BuildContext context) {
-    final t = Texts(store.arabic);
-    return Column(children: [
-      if (store.settings.codEnabled)
-        RadioListTile(value: 'cash', groupValue: payment,
-          title: Text(t.t('cash')),
-          onChanged: (v) => onChange(v!)),
     ]);
   }
 }

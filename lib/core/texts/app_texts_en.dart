@@ -69,7 +69,7 @@ const textsEn = <String, String>{
   'newProduct': 'New product', 'stockLabel': 'Stock',
   'ordersToday': 'Orders today', 'salesToday': 'Sales today',
   'ordersMonth': 'Orders this month', 'salesMonth': 'Sales this month',
-  'bestProduct': 'Best seller', 'lowStock': 'Low stock products',
+  'bestProduct': 'Best seller', 'lowStock': 'Low stock products', 'incomeMonth': 'Month income (delivered)', 'avgOrder': 'Average order', 'deliveredMonth': 'Delivered orders', 'waOrderNote': 'No in-app payment. Buying and confirmation are directly on WhatsApp with the owner; pay on delivery.', 'waPayment': 'WhatsApp / on delivery', 'monthSummary': 'Month account', 'syncState': 'Sync status', 'catalogSync': 'Your products and offers update for everyone once Supabase is linked',
   'salesChart': 'Sales last 7 days', 'repeatBuyers': 'Repeat buyers',
   'couponCode': 'Code', 'couponPercent': 'Discount %',
   'addCoupon': 'Add coupon', 'exportOrders': 'Export orders CSV',
@@ -85,7 +85,7 @@ const textsEn = <String, String>{
   'errNoResults': 'No matching products, try another word',
   'orderReceived': 'Order received', 'statusChanged': 'Order status changed',
   'backInStock': 'Back in stock now', 'subCreated': 'Monthly subscription created',
-  'faqBody': 'Cash on delivery or transfer. Guest checkout. WhatsApp ordering. Prices in EGP.',
+  'faqBody': 'No in-app payment; order on WhatsApp and pay on delivery. Guest checkout. WhatsApp ordering. Prices in EGP.',
   'shippingBody': 'Free shipping over 200 EGP. Fee by governorate shown before confirming.',
   'returnsBody': 'WhatsApp us within 7 days for exchange or refund.',
 };

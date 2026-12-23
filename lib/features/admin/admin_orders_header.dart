@@ -16,7 +16,7 @@ class AdminOrdersHeader extends StatelessWidget {
           child: Column(crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text('${t.t('unreadOrders')}: ${store.unreadAdminOrders}',
-                style: const TextStyle(fontSize: 17,
+                style: const TextStyle(fontSize: 14.5,
                   fontWeight: FontWeight.bold)),
               if (store.pendingSyncOrders > 0)
                 Text('${t.t('syncPending')}: '

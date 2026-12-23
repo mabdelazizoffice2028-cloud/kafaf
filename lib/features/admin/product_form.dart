@@ -4,7 +4,7 @@ import '../../data/models/product.dart';
 import '../../data/store/app_store.dart';
 import '../../data/store/store_orders.dart';
 import '../../widgets/app_snack.dart';
-import '../../widgets/product_image.dart';
+import 'product_image_field.dart';
 import 'admin_field.dart';
 /// Full product edit: image/title/desc/price/old price/stock/category/
 /// featured/active/batch/harvest. No fake fixed data.
@@ -26,7 +26,13 @@ class _State extends State<ProductForm> {
       text: e?.oldPrice.toInt().toString() ?? '0');
   late final stock =
       TextEditingController(text: e?.stock.toString() ?? '20');
-  late final image = TextEditingController(text: e?.image ?? '');
+  // Library image reference wins over the URL field when set.
+  late String imageId = e?.imageId ?? '';
+  late String? attached = (e?.image.startsWith('/') ?? false)
+      ? e!.image : null;
+  late final image = TextEditingController(
+      text: attached == null ? (e?.image ?? '') : '');
+  String get effectiveImage => attached ?? image.text.trim();
   late final batch = TextEditingController(text: e?.batch ?? '');
   late final harvest = TextEditingController(text: e?.harvest ?? '');
   late String cat = e?.categoryId ?? widget.store.categories.first.id;
@@ -38,11 +44,12 @@ class _State extends State<ProductForm> {
       appBar: AppBar(title: Text(e == null
           ? t.t('addProduct') : t.t('editProduct'))),
       body: ListView(padding: const EdgeInsets.all(16), children: [
-        if (image.text.isNotEmpty)
-          ClipRRect(borderRadius: BorderRadius.circular(14),
-            child: ProductImage(image.text, height: 180)),
-        const SizedBox(height: 12),
-        adminField(image, t.t('imageUrl')),
+        ProductImageField(widget.store, imagePath: effectiveImage,
+          url: image,
+          onPicked: (img) => setState(() {
+            imageId = img.id; attached = img.path; }),
+          onRemove: () => setState(() {
+            imageId = ''; attached = null; image.clear(); })),
         adminField(name, t.t('productName')),
         adminField(nameEn, t.t('nameEn')),
         adminField(desc, t.t('description'), lines: 3),
@@ -77,7 +84,7 @@ class _State extends State<ProductForm> {
           ? name.text.trim() : nameEn.text.trim(),
       descAr: desc.text.trim(), weight: weight.text.trim(), price: p,
       oldPrice: double.tryParse(oldPrice.text) ?? 0,
-      image: image.text.trim(),
+      image: effectiveImage, imageId: imageId,
       stock: int.tryParse(stock.text) ?? 0,
       sold: e?.sold ?? 0, rating: e?.rating ?? 4.8,
       active: active, featured: featured,

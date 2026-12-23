@@ -19,6 +19,8 @@ class _State extends State<AdminTexts> {
   late final ret = TextEditingController(text: s.returnsText);
   late final outside =
       TextEditingController(text: s.outsideEgyptText);
+  late final benefits =
+      TextEditingController(text: s.benefitsText);
   @override
   Widget build(BuildContext context) {
     final t = Texts(widget.store.arabic);
@@ -30,11 +32,13 @@ class _State extends State<AdminTexts> {
       adminField(ship, t.t('shippingText'), lines: 3),
       adminField(ret, t.t('returnsText'), lines: 3),
       adminField(outside, t.t('outsideEgyptText'), lines: 3),
+      adminField(benefits, t.t('benefitsText'), lines: 6),
       ElevatedButton(onPressed: () {
         s.trustText = trust.text.trim(); s.storyText = story.text.trim();
         s.faqText = faq.text.trim(); s.shippingText = ship.text.trim();
         s.returnsText = ret.text.trim();
         s.outsideEgyptText = outside.text.trim();
+        s.benefitsText = benefits.text.trim();
         widget.store.saveSettings(s);
         showAppSnack(context, t.t('saved'));
       }, child: Text(t.t('save'))),

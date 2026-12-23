@@ -47,7 +47,7 @@ void main() {
     s.logoutCustomer();
     expect(s.adminPin, '1234');
   });
-  testWidgets('account tab guest vs owner entry, small width',
+  testWidgets('account tab guest, owner entry hidden, small width',
       (tester) async {
     tester.view.physicalSize = const Size(320, 640);
     tester.view.devicePixelRatio = 1;
@@ -58,9 +58,8 @@ void main() {
     await tester.pump(const Duration(milliseconds: 300));
     expect(find.text('تسجيل الدخول'), findsWidgets);
     expect(find.text('إنشاء حساب جديد'), findsWidgets);
-    await tester.scrollUntilVisible(
-        find.text('دخول صاحب المتجر'), 200);
-    expect(find.text('دخول صاحب المتجر'), findsOneWidget);
+    // Owner entry is hidden: no visible button anywhere.
+    expect(find.text('دخول صاحب المتجر'), findsNothing);
     expect(tester.takeException(), isNull);
   });
 }

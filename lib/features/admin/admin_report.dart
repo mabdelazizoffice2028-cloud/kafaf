@@ -1,56 +1,73 @@
 import 'package:flutter/material.dart';
 import '../../core/texts/app_texts.dart';
+import '../../core/theme/app_design.dart';
 import '../../data/services/platform_service.dart';
 import '../../data/store/app_store.dart';
 import '../../data/store/store_admin.dart';
 import '../../widgets/app_snack.dart';
 import '../../widgets/sales_chart.dart';
+import 'admin_ui.dart';
+import 'admin_usage.dart';
+
+/// Month account: sales, income (delivered), orders, average.
 class AdminReport extends StatelessWidget {
   final AppStore store;
   const AdminReport(this.store, {super.key});
   @override
   Widget build(BuildContext context) {
-    final now = DateTime.now();
-    final today = store.orders.where((o) =>
-      o.createdAt.day == now.day && o.createdAt.month == now.month).toList();
-    final month = store.orders.where((o) =>
-      o.createdAt.month == now.month && o.createdAt.year == now.year).toList();
-    double sum(List l) => l.fold(0.0, (a, o) => a + o.total);
+    final t = Texts(store.arabic);
+    String m(double v) => '${v.toInt()} ${store.currency}';
     final counts = <String, int>{};
     for (final o in store.orders) {
+      if (o.status == 'rejected') continue;
       for (final i in o.items) counts[i.name] = (counts[i.name] ?? 0) + i.qty;
     }
-    final best = counts.entries.isEmpty ? '-'
-        : (counts.entries.toList()..sort((a, b) => b.value.compareTo(a.value)))
-            .first.key;
-    final t = Texts(store.arabic);
-    return ListView(padding: const EdgeInsets.all(16), children: [
-      Card(child: Padding(padding: const EdgeInsets.all(16),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start,
+    final best = counts.isEmpty ? '-'
+        : (counts.entries.toList()
+            ..sort((a, b) => b.value.compareTo(a.value))).first.key;
+    final kpis = [
+      AdminKpi(t.t('salesMonth'), m(store.monthSales), Icons.payments),
+      AdminKpi(t.t('incomeMonth'), m(store.monthIncome), Icons.savings),
+      AdminKpi(t.t('ordersMonth'), '${store.monthOrderCount}',
+          Icons.receipt_long),
+      AdminKpi(t.t('deliveredMonth'), '${store.monthDelivered}',
+          Icons.local_shipping),
+      AdminKpi(t.t('avgOrder'), m(store.monthAvgOrder), Icons.calculate),
+      AdminKpi(t.t('salesToday'), m(store.todaySales), Icons.today),
+    ];
+    return ListView(padding: const EdgeInsets.all(AppDesign.adminPad),
+      children: [
+        AdminSection(title: t.t('monthSummary'), icon: Icons.bar_chart,
           children: [
-            Text(t.t('salesChart'), style: const TextStyle(
-              fontSize: 17, fontWeight: FontWeight.bold)),
-            SalesChart(store.last7DaysSales),
-          ]))),
-      ElevatedButton.icon(
-        onPressed: () async {
-          await PlatformService.copy(store.exportOrdersCsv());
-          if (context.mounted) showAppSnack(context, t.t('exportDone'));
-        },
-        icon: const Icon(Icons.download),
-        label: Text(t.t('exportOrders'))),
-      const SizedBox(height: 12),
-      _card(t.t('ordersToday'), '${today.length}'),
-      _card(t.t('salesToday'), '${sum(today).toInt()} ${store.currency}'),
-      _card(t.t('ordersMonth'), '${month.length}'),
-      _card(t.t('salesMonth'), '${sum(month).toInt()} ${store.currency}'),
-      _card(t.t('bestProduct'), best),
-      _card(t.t('lowStock'),
-        '${store.products.where((p) => p.stock <= 5).length}'),
-    ]);
+            GridView.count(crossAxisCount: 2, shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              mainAxisSpacing: 10, crossAxisSpacing: 10,
+              childAspectRatio: 1.3, children: kpis),
+          ]),
+        AdminUsage(store),
+        AdminSection(title: t.t('salesChart'), icon: Icons.show_chart,
+          children: [SalesChart(store.last7DaysSales)]),
+        AdminSection(title: t.t('tabReports'), icon: Icons.insights,
+          children: [
+            _row(t.t('ordersToday'), '${store.todayOrderCount}'),
+            _row(t.t('bestProduct'), best),
+            _row(t.t('lowStock'),
+                '${store.products.where((p) => p.stock <= 5).length}'),
+            const SizedBox(height: 10),
+            OutlinedButton.icon(onPressed: () async {
+              await PlatformService.copy(store.exportOrdersCsv());
+              if (context.mounted) showAppSnack(context, t.t('exportDone'));
+            }, icon: const Icon(Icons.download, size: 18),
+              label: Text(t.t('exportOrders'))),
+          ]),
+      ]);
   }
-  Widget _card(String title, String value) => Card(child: ListTile(
-    title: Text(title, style: const TextStyle(fontSize: 16)),
-    trailing: Text(value, style: const TextStyle(
-      fontSize: 19, fontWeight: FontWeight.bold))));
+  Widget _row(String a, String b) => Padding(
+    padding: const EdgeInsets.symmetric(vertical: 5),
+    child: Row(children: [
+      Expanded(child: Text(a,
+        style: const TextStyle(fontSize: AppDesign.adminFont))),
+      Text(b, style: const TextStyle(fontSize: AppDesign.adminFont,
+        fontWeight: FontWeight.w700)),
+    ]));
 }

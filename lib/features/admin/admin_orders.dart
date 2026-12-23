@@ -19,21 +19,21 @@ class AdminOrders extends StatelessWidget {
       if (store.orders.isEmpty)
         Padding(padding: const EdgeInsets.all(24),
           child: Center(child: Text(t.t('noOrders'),
-            style: const TextStyle(fontSize: 17)))),
+            style: const TextStyle(fontSize: 14.5)))),
       for (final o in store.orders) _card(context, t, o),
     ]);
   }
   Widget _card(BuildContext context, Texts t, dynamic o) {
-        return Card(child: Padding(padding: const EdgeInsets.all(14),
+        return Card(child: Padding(padding: const EdgeInsets.all(12),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text('${o.name} • ${o.phone}', style: const TextStyle(
-                fontSize: 17, fontWeight: FontWeight.bold)),
+                fontSize: 14.5, fontWeight: FontWeight.bold)),
               Text(o.address),
               if (o.notes.isNotEmpty) Text(o.notes),
               for (final it in o.items) Text('${it.name} × ${it.qty}'),
               Text('${t.t('total')}: ${o.total.toInt()} '
-                '${store.currency} • ${o.payment == 'cash' ? t.t('cash') : t.t('transfer')}',
+                '${store.currency} • ${t.t('waPayment')}',
                 style: const TextStyle(fontWeight: FontWeight.bold)),
               Row(children: [
                 Expanded(child: DropdownButton<String>(

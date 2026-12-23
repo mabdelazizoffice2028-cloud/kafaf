@@ -1,9 +1,6 @@
-import 'package:flutter/foundation.dart';
-import '../../core/texts/app_texts.dart';
-import '../models/category.dart';
-import '../models/customer_account.dart';
-import '../models/delivery_zone.dart';
-import '../models/shop_settings.dart';
+import 'package:flutter/foundation.dart'; import '../../core/texts/app_texts.dart'; import '../models/category.dart'; import '../models/customer_account.dart';
+import '../models/library_image.dart';
+import '../models/delivery_zone.dart'; import '../models/shop_settings.dart';
 import '../models/order.dart';
 import '../models/product.dart';
 import '../models/review.dart';
@@ -38,9 +35,12 @@ class AppStore extends ChangeNotifier {
   bool seenOnboarding = false, loaded = false;
   List<Map<String, dynamic>> syncQueue = [];
   String adminPin = '1234';
-  List<CustomerAccount> customers = [];
-  String? currentCustomerPhone;
-  double couponPercent = 0, bundleDiscount = 0, fontScale = 1;
+  int ownerFailCount = 0, ownerTrustDays = 30, ownerTrustEpoch = 0;
+  DateTime? ownerLockedUntil, ownerTrustedUntil; List<String> ownerCodeSends = [];
+  String ownerEmail = 'kafaf.official.food@gmail.com', ownerSalt = '', ownerHash = '';
+  bool ownerMustChangePassword = true;
+  List<CustomerAccount> customers = []; List<LibraryImage> imageLibrary = [];
+  String? currentCustomerPhone; double couponPercent = 0, bundleDiscount = 0, fontScale = 1;
   int loyaltyPoints = 0;
   Texts get texts => Texts(arabic);
   CustomerAccount? get currentCustomer {
@@ -72,8 +72,8 @@ class AppStore extends ChangeNotifier {
           settings.loyaltyRedeemPoints > 0
       ? (loyaltyPoints ~/ settings.loyaltyRedeemPoints) *
           settings.loyaltyRedeemValue : 0;
-  double get discount =>
-      couponDiscount + bundleDiscount + pointsDiscount;
+  double get discount => (couponDiscount + bundleDiscount +
+      pointsDiscount).clamp(0, subtotal).toDouble();
   double get deliveryFee => selectedZone?.fee ?? 0;
   double get shipping => subtotal == 0 || (settings.freeShippingOver > 0 &&
       subtotal - discount >= settings.freeShippingOver)

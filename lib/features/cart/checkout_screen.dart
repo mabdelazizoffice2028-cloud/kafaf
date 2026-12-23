@@ -16,7 +16,6 @@ class _State extends State<CheckoutScreen> {
   final name = TextEditingController(), phone = TextEditingController(),
       address = TextEditingController(), notes = TextEditingController(),
       gift = TextEditingController();
-  String payment = 'cash';
   @override void initState() { super.initState();
     final c = widget.store.currentCustomer;
     if (c != null) { name.text = c.name; phone.text = c.phone;
@@ -40,10 +39,10 @@ class _State extends State<CheckoutScreen> {
           _field(address, t.t('address'), hint: t.t('addressHint')), _field(notes, t.t('notes')),
           _field(gift, t.t('gift')), CheckboxListTile(value: saveAddr,
             onChanged: (v) => setState(() => saveAddr = v ?? false),
-            title: Text(t.t('addAddress'))), PaymentOptions(store, payment,
-            (v) => setState(() => payment = v)), if (store.settings.transferEnabled)
-            RadioListTile(value: 'transfer', groupValue: payment, title: Text(t.t('transfer')),
-              onChanged: (v) => setState(() => payment = v!)), CheckoutTotals(store),
+            title: Text(t.t('addAddress'))),
+          Padding(padding: const EdgeInsets.symmetric(vertical: 8),
+            child: Text(t.t('waOrderNote'))),
+          CheckoutTotals(store),
           const SizedBox(height: 16), ElevatedButton(onPressed: busy ? null : _submit,
             child: Text(busy ? '...' : t.t('placeOrder'))), ])));
   }
@@ -56,12 +55,13 @@ class _State extends State<CheckoutScreen> {
   Future<void> _submit() async {
     final store = widget.store, t = Texts(store.arabic);
     if (store.cart.isEmpty) {
-      showAppSnack(context, t.t('errEmptyCart')); return;
-    }
+      showAppSnack(context, t.t('errEmptyCart')); return; }
     if (name.text.trim().isEmpty || address.text.trim().isEmpty) {
-      showAppSnack(context, t.t('fillRequired')); return;
-    }
-    final digits = phone.text.replaceAll(RegExp(r'[^0-9]'), '');
+      showAppSnack(context, t.t('fillRequired')); return; }
+    var digits = phone.text.replaceAll(RegExp(r'[^0-9]'), '');
+    if (digits.startsWith('0020')) digits = digits.substring(2);
+    if (digits.startsWith('20') && digits.length == 12) {
+      digits = '0${digits.substring(2)}'; }
     if (!RegExp(r'^01[0-9]{9}$').hasMatch(digits)) {
       showAppSnack(context, t.t('errPhone')); return;
     }
@@ -70,7 +70,7 @@ class _State extends State<CheckoutScreen> {
       final itemsText = store.cart.entries.map((e) =>
         '${store.byId(e.key)!.nameAr} × ${e.value}').join('\n');
       final order = await store.placeOrder(name.text.trim(), digits,
-        address.text.trim(), notes.text.trim(), payment,
+        address.text.trim(), notes.text.trim(), 'whatsapp_cod',
         gift: gift.text.trim(), gov: store.governorate);
       if (saveAddr) store.saveAddress(SavedAddress(id: order.id,
         label: order.governorate, name: order.name, phone: order.phone,

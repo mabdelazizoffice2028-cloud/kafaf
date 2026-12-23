@@ -6,7 +6,7 @@ import '../models/order.dart';
 /// without it. Polling fetch = realtime-ready (call on admin open /
 /// manual check; swap to realtime channel later without UI change).
 class SupabaseService {
-  static Future<HttpClientRequest?> _req(String method, String path) async {
+  static Future<HttpClientRequest?> request(String method, String path) async {
     final client = HttpClient();
     client.connectionTimeout = const Duration(seconds: 8);
     final uri = Uri.parse('${AppConfig.supabaseUrl}$path');
@@ -22,7 +22,7 @@ class SupabaseService {
   static Future<bool> pushOrder(ShopOrder o) async {
     if (!AppConfig.supabaseReady) return false;
     try {
-      final req = await _req('POST', '/rest/v1/orders');
+      final req = await request('POST', '/rest/v1/orders');
       if (req == null) return false;
       req.write(jsonEncode({
         'id': o.id, 'customer_name': o.name, 'phone': o.phone, 'address': o.address,
@@ -46,11 +46,12 @@ class SupabaseService {
     const tables = {'order': 'orders', 'product': 'products',
       'customer': 'customers', 'coupon': 'coupons',
       'review': 'reviews', 'loyalty': 'loyalty',
-      'status': 'orders', 'settings': 'shop_settings'};
+      'status': 'orders', 'settings': 'shop_settings',
+      'owner_security': 'owner_security'};
     final table = tables[kind];
     if (table == null) return false;
     try {
-      final req = await _req('POST', '/rest/v1/$table');
+      final req = await request('POST', '/rest/v1/$table');
       if (req == null) return false;
       req.headers.set('Prefer', 'resolution=merge-duplicates');
       req.write(jsonEncode(payload));
@@ -62,7 +63,7 @@ class SupabaseService {
   static Future<List<ShopOrder>> fetchOrders() async {
     if (!AppConfig.supabaseReady) return [];
     try {
-      final req = await _req('GET',
+      final req = await request('GET',
           '/rest/v1/orders?select=*&order=created_at.desc&limit=50');
       if (req == null) return [];
       final res = await req.close();

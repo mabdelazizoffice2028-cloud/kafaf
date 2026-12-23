@@ -1,6 +1,7 @@
 import '../models/delivery_zone.dart';
 import '../models/shop_settings.dart';
 import '../services/supabase_service.dart';
+import '../services/supabase_catalog.dart';
 import 'store_sync.dart';
 import 'app_store.dart';
 import 'store_persistence.dart';
@@ -9,7 +10,9 @@ import 'store_persistence.dart';
 /// notification toggles, editable texts, Supabase order polling.
 extension StoreSettingsLogic on AppStore {
   void saveSettings(ShopSettings s) {
-    settings = s; refresh(); persist();
+    settings = s;
+    enqueueSync('settings', {'id': 'shop', ...s.toJson()});
+    refresh(); persist();
   }
   bool upsertZone(DeliveryZone z) {
     if (z.name.trim().isEmpty || z.fee < 0 || z.feeMin < 0 ||
@@ -31,6 +34,7 @@ extension StoreSettingsLogic on AppStore {
     refresh(); persist();
   }
   void deleteProduct(String id) {
+    enqueueSync('product', {'id': id, 'is_active': false});
     products.removeWhere((p) => p.id == id);
     cart.remove(id); favorites.remove(id);
     refresh(); persist();
@@ -57,5 +61,21 @@ extension StoreSettingsLogic on AppStore {
     }
     if (added > 0) { refresh(); persist(); }
     return added;
+  }
+}
+
+extension StoreCatalogSync on AppStore {
+  /// Owner -> people: pull products/offers/settings published by the
+  /// owner once Supabase is linked. Safe no-op while unconfigured.
+  Future<int> pullCatalog() async {
+    final rows = await SupabaseCatalog.fetchProducts();
+    var changed = 0;
+    for (final p in rows) {
+      final i = products.indexWhere((e) => e.id == p.id);
+      if (i >= 0) { products[i] = p; } else { products.insert(0, p); }
+      changed++;
+    }
+    if (changed > 0) { refresh(); persist(); }
+    return changed;
   }
 }

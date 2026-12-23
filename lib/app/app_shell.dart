@@ -45,7 +45,10 @@ class _State extends State<AppShell> {
           actions: [
             IconButton(icon: const Icon(Icons.search),
               onPressed: () => setState(() => index = 1)),
-            IconButton(icon: const Icon(Icons.notifications),
+            IconButton(icon: Badge(
+              isLabelVisible: store.notifications.isNotEmpty,
+              label: Text('${store.notifications.length}'),
+              child: const Icon(Icons.notifications)),
               onPressed: () => setState(() => index = 4)),
           ]),
         body: ListenableBuilder(listenable: store,

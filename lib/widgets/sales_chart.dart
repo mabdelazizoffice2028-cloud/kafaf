@@ -7,7 +7,7 @@ class SalesChart extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final max = values.fold(0.0, (a, b) => b > a ? b : a);
-    return SizedBox(height: 130, child: Row(
+    return SizedBox(height: 118, child: Row(
       crossAxisAlignment: CrossAxisAlignment.end,
       children: [
         for (final v in values)
@@ -21,7 +21,7 @@ class SalesChart extends StatelessWidget {
                 const SizedBox(height: 4),
                 AnimatedContainer(
                   duration: const Duration(milliseconds: 500),
-                  height: max == 0 ? 4 : 20 + 80 * (v / max),
+                  height: max == 0 ? 4 : 14 + 64 * (v / max),
                   decoration: BoxDecoration(
                     color: AppColors.olive,
                     borderRadius: const BorderRadius.vertical(
